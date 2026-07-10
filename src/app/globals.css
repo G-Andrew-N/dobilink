@@ -66,3 +66,79 @@ select,
 textarea {
   font-family: inherit;
 }
+
+/* ==========================================
+   ROLE-BASED THEMES
+   ========================================== */
+
+[data-role="employer"] {
+  --color-primary: #707a8a; /* Grey theme primary */
+  --color-primary-dark: #5a6372;
+  --color-primary-light: #f1f5f9;
+  
+  --color-accent: #f1b214; /* Yellow/Gold accent */
+  --color-accent-hover: #dca212;
+  
+  --color-sidebar: #707a8a;
+  --color-sidebar-hover: rgba(255, 255, 255, 0.1);
+  --color-sidebar-active: transparent;
+  --color-sidebar-active-text: #f1b214;
+  --color-sidebar-text: #ffffff;
+  --color-sidebar-logout-text: rgba(255, 255, 255, 0.6);
+  
+  --color-background: #ffffff;
+  --color-surface: #e2e8f0;
+  --color-border: #cbd5e1;
+  
+  --color-avatar-bg: #f1b214;
+  --color-avatar-text: #000000;
+  --color-avatar-border: #000000;
+  
+  --color-badge-circle: #f1b214;
+  
+  --color-header-bg: transparent;
+  --color-header-border: none;
+  --color-header-padding: 0;
+  
+  --color-table-border: var(--color-border);
+  --border-width: 1px;
+}
+
+[data-role="attendee"] {
+  --color-primary: #cbd5e1; /* Grey primary buttons */
+  --color-primary-dark: #94a3b8;
+  --color-primary-light: #f8fafc;
+  
+  --color-accent: #f1b214; /* Yellow primary/accent buttons */
+  --color-accent-hover: #dca212;
+  
+  --color-sidebar: #f1b214;
+  --color-sidebar-hover: rgba(0, 0, 0, 0.08);
+  --color-sidebar-active: transparent;
+  --color-sidebar-active-text: #000000;
+  --color-sidebar-text: #ffffff;
+  --color-sidebar-logout-text: rgba(0, 0, 0, 0.6);
+  
+  --color-background: #f1f5f9;
+  --color-surface: #e2e8f0;
+  --color-border: #cbd5e1;
+  
+  --color-avatar-bg: #cbd5e1;
+  --color-avatar-text: #000000;
+  --color-avatar-border: #000000;
+  
+  --color-badge-circle: #cbd5e1;
+  
+  --color-header-bg: var(--color-surface);
+  --color-header-border: 2px solid #f1b214;
+  --color-header-padding: 20px 24px;
+  
+  --color-table-border: #22c55e; /* Green border for active tasks list */
+  --border-width: 2px;
+  
+  --color-button-primary-text: #000000;
+  --color-button-accent-text: #000000;
+  --color-button-outline-text: #f1b214;
+  --color-button-outline-border: #f1b214;
+}
+

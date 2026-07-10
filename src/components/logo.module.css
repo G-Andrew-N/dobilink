@@ -1,49 +1,43 @@
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  color: var(--color-text);
-}
-
-.icon {
-  display: flex;
-  align-items: center;
   justify-content: center;
-  background: var(--color-primary);
-  color: white;
-  border-radius: var(--radius-sm);
+  background: #000000;
+  border-radius: 4px;
+  text-decoration: none;
   font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid #000000;
 }
 
-.sm .icon {
-  width: 32px;
-  height: 32px;
-  font-size: 16px;
+.sm {
+  padding: 4px 10px;
+}
+.sm .text {
+  font-size: 0.8125rem;
 }
 
-.md .icon {
-  width: 40px;
-  height: 40px;
-  font-size: 20px;
+.md {
+  padding: 6px 14px;
+}
+.md .text {
+  font-size: 1rem;
 }
 
-.lg .icon {
-  width: 52px;
-  height: 52px;
-  font-size: 26px;
-  border-radius: var(--radius-md);
+.lg {
+  padding: 10px 20px;
+  border-radius: 6px;
 }
-
-.text {
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-}
-
 .lg .text {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
 }
 
-.highlight {
-  color: var(--color-primary);
+.dobi {
+  color: #f1b214; /* Gold/yellow */
+  margin-right: 4px;
+}
+
+.linkText {
+  color: #ffffff; /* White */
 }

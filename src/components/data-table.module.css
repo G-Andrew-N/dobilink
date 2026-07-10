@@ -1,7 +1,7 @@
 .wrapper {
   background: var(--color-surface);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
+  border: var(--border-width, 1px) solid var(--color-table-border, var(--color-border));
   overflow: hidden;
   box-shadow: var(--shadow-sm);
 }

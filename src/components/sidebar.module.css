@@ -35,7 +35,7 @@
   display: block;
   padding: 12px 16px;
   border-radius: var(--radius-sm);
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--color-sidebar-text, rgba(255, 255, 255, 0.7));
   font-size: 0.875rem;
   font-weight: 500;
   transition: background 0.15s, color 0.15s;
@@ -43,12 +43,12 @@
 
 .link:hover {
   background: var(--color-sidebar-hover);
-  color: white;
+  color: var(--color-sidebar-hover-text, white);
 }
 
 .link.active {
-  background: var(--color-sidebar-active);
-  color: white;
+  background: var(--color-sidebar-active, transparent);
+  color: var(--color-sidebar-active-text, white);
   font-weight: 600;
 }
 
@@ -61,7 +61,8 @@
 }
 
 .roleBadge {
-  display: inline-block;
+  display: flex;
+  align-items: center;
   padding: 6px 12px;
   background: rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-sm);
@@ -73,8 +74,18 @@
   width: fit-content;
 }
 
+.roleDot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-badge-circle, #ffffff);
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
 .logout {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--color-sidebar-logout-text, rgba(255, 255, 255, 0.5));
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;

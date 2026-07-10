@@ -52,7 +52,10 @@ export default function Sidebar({ role = "employer" }) {
       </nav>
 
       <div className={styles.footer}>
-        <span className={styles.roleBadge}>{roleLabel}</span>
+        <span className={styles.roleBadge}>
+          <span className={styles.roleDot}></span>
+          {roleLabel}
+        </span>
         <Link href="/login" className={styles.logout}>
           LOGOUT
         </Link>
