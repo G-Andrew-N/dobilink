@@ -1,4 +1,3 @@
-import DashboardHeader from "@/components/DashboardHeader";
 import JobListItem from "@/components/JobListItem";
 import { StatusBadge, PageHeader } from "@/components/PageHeader";
 import { MOCK_APPLICATIONS } from "@/lib/mock-data";
@@ -7,7 +6,6 @@ import styles from "@/styles/dashboard.module.css";
 export default function ApplicationsPage() {
   return (
     <>
-      <DashboardHeader />
       <PageHeader title="Applications" />
 
       <div className={styles.list}>

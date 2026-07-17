@@ -1,4 +1,3 @@
-import DashboardHeader from "@/components/DashboardHeader";
 import Button from "@/components/Button";
 import {
   DetailPanel,
@@ -16,7 +15,6 @@ export default function ApplicationDetailPage({ params }) {
 
   return (
     <>
-      <DashboardHeader />
       <PageHeader
         title={application.title}
         actions={<StatusBadge status={application.status} />}

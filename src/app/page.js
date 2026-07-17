@@ -18,26 +18,42 @@ export default function Home() {
           <Button href="/login" variant="primary" size="lg">
             Log in
           </Button>
-          <Button href="/register" variant="outline" size="lg">
+          <Button href="/register" variant="primary" size="lg">
             Sign in
           </Button>
         </div>
       </div>
       <div className={styles.illustration}>
         <div className={styles.card}>
-          <span className={styles.cardIcon}>👩‍🍼</span>
+          <img
+            src="/images/nanny.jpg"
+            alt="Nannies"
+            className={styles.cardImage}
+          />
           <span>Nannies</span>
         </div>
         <div className={styles.card}>
-          <span className={styles.cardIcon}>🧹</span>
+          <img
+            src="/images/cleaner.jpg"
+            alt="Cleaners"
+            className={styles.cardImage}
+          />
           <span>Cleaners</span>
         </div>
         <div className={styles.card}>
-          <span className={styles.cardIcon}>👨‍🍳</span>
+          <img
+            src="/images/chef.jpg"
+            alt="Cooks"
+            className={styles.cardImage}
+          />
           <span>Cooks</span>
         </div>
         <div className={styles.card}>
-          <span className={styles.cardIcon}>🌿</span>
+          <img
+            src="/images/groundsman.jpg"
+            alt="Groundsmen"
+            className={styles.cardImage}
+          />
           <span>Groundsmen</span>
         </div>
       </div>

@@ -1,4 +1,3 @@
-import DashboardHeader from "@/components/DashboardHeader";
 import Button from "@/components/Button";
 import StarRating from "@/components/StarRating";
 import {
@@ -16,7 +15,6 @@ export default function JobRequestDetailPage({ params }) {
 
   return (
     <>
-      <DashboardHeader />
       <PageHeader title={`Applicant: ${applicant.name}`} />
 
       <div className={styles.detailGrid}>

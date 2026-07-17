@@ -1,4 +1,3 @@
-import DashboardHeader from "@/components/DashboardHeader";
 import Button from "@/components/Button";
 import DataTable from "@/components/DataTable";
 import { PageHeader } from "@/components/PageHeader";
@@ -17,8 +16,6 @@ export default function EmployerDashboard() {
 
   return (
     <>
-      <DashboardHeader />
-
       <PageHeader
         actions={
           <>

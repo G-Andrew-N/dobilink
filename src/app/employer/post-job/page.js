@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import DashboardHeader from "@/components/DashboardHeader";
 import Input, { TextArea } from "@/components/Input";
 import Button from "@/components/Button";
 import { TagGroup } from "@/components/TagSelect";
@@ -17,7 +16,6 @@ export default function PostJobPage() {
 
   return (
     <>
-      <DashboardHeader />
       <PageHeader title="Post Job" />
 
       <form className={styles.form}>

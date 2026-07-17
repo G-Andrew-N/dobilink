@@ -1,4 +1,3 @@
-import DashboardHeader from "@/components/DashboardHeader";
 import Button from "@/components/Button";
 import {
   DetailPanel,
@@ -15,7 +14,6 @@ export default function SearchJobDetailPage({ params }) {
 
   return (
     <>
-      <DashboardHeader />
       <PageHeader title={job.title} />
 
       <div className={styles.detailGrid}>

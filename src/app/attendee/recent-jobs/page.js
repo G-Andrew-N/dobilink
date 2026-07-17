@@ -1,4 +1,3 @@
-import DashboardHeader from "@/components/DashboardHeader";
 import JobListItem from "@/components/JobListItem";
 import { PageHeader } from "@/components/PageHeader";
 import { MOCK_ACTIVE_TASKS } from "@/lib/mock-data";
@@ -7,7 +6,6 @@ import styles from "@/styles/dashboard.module.css";
 export default function AttendeeRecentJobsPage() {
   return (
     <>
-      <DashboardHeader />
       <PageHeader title="Recent Jobs" />
 
       <div className={styles.list}>

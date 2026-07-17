@@ -1,43 +1,59 @@
 .logo {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #000000;
-  border-radius: 4px;
+  align-items: stretch;
   text-decoration: none;
-  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  border: 1px solid #000000;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-radius: 0;
+  overflow: visible;
 }
 
-.sm {
-  padding: 4px 10px;
-}
-.sm .text {
-  font-size: 0.8125rem;
+.text {
+  display: inline-flex;
+  align-items: center;
 }
 
-.md {
-  padding: 6px 14px;
+.sm .dobi,
+.md .dobi,
+.lg .dobi,
+.sm .linkText,
+.md .linkText,
+.lg .linkText {
+  display: inline-block;
+  padding: 6px 12px;
+  font-family: Georgia, 'Times New Roman', serif;
 }
-.md .text {
+
+.sm .dobi,
+.sm .linkText {
+  font-size: 0.75rem;
+}
+
+.md .dobi,
+.md .linkText {
   font-size: 1rem;
 }
 
-.lg {
+.lg .dobi,
+.lg .linkText {
+  font-size: 1.8rem;
   padding: 10px 20px;
-  border-radius: 6px;
-}
-.lg .text {
-  font-size: 1.5rem;
 }
 
 .dobi {
-  color: #f1b214; /* Gold/yellow */
-  margin-right: 4px;
+  background: #f1b214; /* Gold */
+  color: #111111;
+  border-right: 2px solid rgba(0,0,0,0.08);
 }
 
 .linkText {
-  color: #ffffff; /* White */
+  background: #7f8688; /* Grey for LINK */
+  color: #ffffff;
+}
+
+/* ensure inner segments have square corners */
+.dobi,
+.linkText {
+  border-radius: 0;
 }

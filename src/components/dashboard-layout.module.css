@@ -1,16 +1,62 @@
 .layout {
   display: flex;
+  flex-direction: column;
   min-height: 100vh;
+  overflow: hidden;
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-sidebar); /* theme-specific top bar */
+  padding: 12px 40px;
+  border-bottom: 2px solid #000000;
+  flex-shrink: 0;
+  height: 80px;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-surface); /* light circle on gold */
+  color: #000000;
+  border: 2px solid #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  flex-shrink: 0;
+}
+
+.container {
+  display: flex;
+  flex: 1;
+  height: calc(100vh - 80px);
+  overflow: hidden;
 }
 
 .main {
   flex: 1;
   padding: 32px 40px;
+  height: calc(100vh - 80px);
   overflow-x: auto;
+  overflow-y: auto;
 }
 
 @media (max-width: 768px) {
   .layout {
+    flex-direction: column;
+  }
+
+  .topBar {
+    padding: 12px 16px;
+    height: auto;
+  }
+
+  .container {
     flex-direction: column;
   }
 

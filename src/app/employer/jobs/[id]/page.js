@@ -1,4 +1,3 @@
-import DashboardHeader from "@/components/DashboardHeader";
 import {
   DetailPanel,
   DetailSection,
@@ -13,7 +12,6 @@ export default function JobDetailPage({ params }) {
 
   return (
     <>
-      <DashboardHeader />
       <PageHeader title={job.title} />
 
       <DetailPanel>

@@ -1,4 +1,3 @@
-import DashboardHeader from "@/components/DashboardHeader";
 import JobListItem from "@/components/JobListItem";
 import { PageHeader } from "@/components/PageHeader";
 import { MOCK_EMPLOYER_JOBS } from "@/lib/mock-data";
@@ -9,7 +8,6 @@ export default function EmployerRecentJobsPage() {
 
   return (
     <>
-      <DashboardHeader />
       <PageHeader title="Recent Jobs" />
 
       <div className={styles.list}>
