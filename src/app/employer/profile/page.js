@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import ProfileCard, { ReviewsList } from "@/components/ProfileCard";
+import ProfileCard from "@/components/ProfileCard";
 import { supabase } from "@/lib/supabaseClient";
 import { getInitials } from "@/lib/live-data";
 import styles from "@/styles/dashboard.module.css";
 
 export default function EmployerProfilePage() {
   const [user, setUser] = useState(null);
-  const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
     async function load() {
@@ -20,20 +19,6 @@ export default function EmployerProfilePage() {
         .eq("id", session.user.id)
         .single();
       if (data) setUser(data);
-
-      const { data: reviewRows } = await supabase
-        .from("reviews")
-        .select("rating, text, reviewer:profiles!reviews_reviewer_id_fkey(name)")
-        .eq("reviewee_id", session.user.id)
-        .order("created_at", { ascending: false });
-
-      setReviews(
-        (reviewRows || []).map((item) => ({
-          author: item.reviewer?.name || "Reviewer",
-          rating: item.rating,
-          text: item.text,
-        }))
-      );
     }
     load();
   }, []);
@@ -53,7 +38,6 @@ export default function EmployerProfilePage() {
         actionHref="/employer/post-job"
         role="employer"
       />
-      <ReviewsList reviews={reviews} />
     </div>
   );
 }
