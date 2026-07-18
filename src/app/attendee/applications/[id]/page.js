@@ -32,7 +32,7 @@ export default function ApplicationDetailPage() {
 
       const { data } = await supabase
         .from("applications")
-        .select("id, status, preferred_start_date, agreed_start_date, expected_salary_amount, job:jobs!inner(title, period, description, employer:profiles!jobs_employer_id_fkey(name))")
+        .select("id, status, preferred_start_date, agreed_start_date, expected_salary_amount, job:jobs!inner(title, period, description, employer:profiles!jobs_employer_id_fkey(name, email))")
         .eq("id", params.id)
         .eq("attendee_id", session.user.id)
         .maybeSingle();
@@ -42,6 +42,13 @@ export default function ApplicationDetailPage() {
   }, [params?.id]);
 
   if (!application) return <p style={{ padding: 20 }}>Loading application...</p>;
+
+  const employerEmail = application.job?.employer?.email?.trim();
+  const gmailComposeUrl = employerEmail
+    ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+        employerEmail
+      )}&su=${encodeURIComponent(`Application follow-up: ${application.job?.title || "Job"}`)}`
+    : null;
 
   return (
     <>
@@ -68,7 +75,15 @@ export default function ApplicationDetailPage() {
           </DetailSection>
           {application.status === "Approved" && (
             <div className={styles.actions}>
-              <Button variant="primary" size="md">
+              <Button
+                variant="primary"
+                size="md"
+                href={gmailComposeUrl || undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled={!gmailComposeUrl}
+                style={!gmailComposeUrl ? { opacity: 0.5, pointerEvents: "none" } : undefined}
+              >
                 Contact Employer
               </Button>
             </div>

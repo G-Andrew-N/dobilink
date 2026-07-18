@@ -19,6 +19,15 @@
   font-weight: 700;
   font-size: 1.5rem;
   margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.avatarImage {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .ratingRow {
@@ -238,6 +247,11 @@
   color: var(--color-text-muted);
 }
 
+.helperText {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
 .field input,
 .field textarea,
 .fieldWide input,
@@ -256,6 +270,12 @@
 .fieldWide textarea:focus {
   outline: 2px solid var(--color-primary-light);
   border-color: var(--color-primary);
+}
+
+.field input:disabled {
+  background: #e5e7eb;
+  color: #475569;
+  cursor: not-allowed;
 }
 
 .reviews {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import Button from "@/components/Button";
 import Input from "@/components/Input";
 import {
@@ -10,27 +11,114 @@ import {
   PageHeader,
 } from "@/components/PageHeader";
 import { supabase } from "@/lib/supabaseClient";
+import { createNotification } from "@/lib/notifications";
 import { formatKes } from "@/lib/live-data";
 import styles from "@/styles/dashboard.module.css";
+
+const LocationPickerMap = dynamic(() => import("@/components/LocationPickerMap"), {
+  ssr: false,
+});
+
+const DEFAULT_MAP_POSITION = { lat: -1.2672, lng: 36.8103 };
+
+function getDistanceKm(from, to) {
+  const toRadians = (value) => (value * Math.PI) / 180;
+  const earthRadiusKm = 6371;
+
+  const dLat = toRadians(to.lat - from.lat);
+  const dLng = toRadians(to.lng - from.lng);
+
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRadians(from.lat)) *
+      Math.cos(toRadians(to.lat)) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return earthRadiusKm * c;
+}
 
 export default function SearchJobDetailPage() {
   const params = useParams();
   const [job, setJob] = useState(null);
+  const [mapPosition, setMapPosition] = useState(DEFAULT_MAP_POSITION);
+  const [userPosition, setUserPosition] = useState(null);
+  const [locationPermission, setLocationPermission] = useState("idle");
+  const [isResolvingMap, setIsResolvingMap] = useState(false);
   const [preferredStartDate, setPreferredStartDate] = useState("");
   const [applyStatus, setApplyStatus] = useState({ type: "", text: "" });
   const [isApplying, setIsApplying] = useState(false);
   const minStartDate = new Date().toISOString().split("T")[0];
+  const distanceKm = userPosition
+    ? getDistanceKm(userPosition, mapPosition)
+    : null;
 
   useEffect(() => {
+    let cancelled = false;
+
+    async function resolveAddressToCoords(address) {
+      const query = String(address || "").trim();
+      if (!query) return;
+
+      try {
+        setIsResolvingMap(true);
+        const params = new URLSearchParams({
+          q: query,
+          format: "jsonv2",
+          limit: "1",
+        });
+
+        const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`);
+
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const result = data?.[0];
+
+        if (!cancelled && result?.lat && result?.lon) {
+          setMapPosition({ lat: Number(result.lat), lng: Number(result.lon) });
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        if (!cancelled) {
+          setIsResolvingMap(false);
+        }
+      }
+    }
+
     async function load() {
       const { data } = await supabase
         .from("jobs")
-        .select("id, title, salary_amount, location, period, description")
+        .select("id, title, salary_amount, location, location_lat, location_lng, period, description, employer_id")
         .eq("id", params.id)
         .maybeSingle();
-      setJob(data || null);
+
+      if (!cancelled) {
+        setJob(data || null);
+      }
+
+      if (!data || cancelled) return;
+
+      const hasStoredCoordinates =
+        data.location_lat != null && data.location_lng != null;
+
+      if (hasStoredCoordinates) {
+        setMapPosition({
+          lat: Number(data.location_lat),
+          lng: Number(data.location_lng),
+        });
+      } else {
+        await resolveAddressToCoords(data.location);
+      }
     }
+
     if (params?.id) load();
+
+    return () => {
+      cancelled = true;
+    };
   }, [params?.id]);
 
   const handleApply = async () => {
@@ -83,6 +171,20 @@ export default function SearchJobDetailPage() {
         type: "success",
         text: `Application successful. Your preferred start date is ${preferredStartDate}.`,
       });
+
+      await createNotification({
+        recipientId: job.employer_id,
+        actorId: session.user.id,
+        role: "employer",
+        type: "application_received",
+        title: "New job application",
+        message: `Your ${job.title} job has a new application.`,
+        link: "/employer/job-requests",
+        metadata: {
+          job_id: job.id,
+          preferred_start_date: preferredStartDate,
+        },
+      });
     } catch (error) {
       console.error(error);
       setApplyStatus({
@@ -92,6 +194,32 @@ export default function SearchJobDetailPage() {
     } finally {
       setIsApplying(false);
     }
+  };
+
+  const handleUseMyLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationPermission("unsupported");
+      return;
+    }
+
+    setLocationPermission("locating");
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserPosition({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+        setLocationPermission("granted");
+      },
+      () => {
+        setLocationPermission("denied");
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+      }
+    );
   };
 
   if (!job) return <p style={{ padding: 20 }}>Loading job...</p>;
@@ -108,6 +236,41 @@ export default function SearchJobDetailPage() {
           <DetailSection label="Job Description:">
             {job.description}
           </DetailSection>
+          <div className={styles.mapSection}>
+            <p className={styles.mapSectionTitle}>Pickup / Job Location</p>
+            <LocationPickerMap
+              position={mapPosition}
+              interactive={false}
+              zoom={15}
+            />
+            <div className={styles.mapMetaRow}>
+              <Button
+                variant="outline"
+                size="sm"
+                type="button"
+                onClick={handleUseMyLocation}
+                disabled={locationPermission === "locating"}
+              >
+                {locationPermission === "locating" ? "Locating..." : "Use My Location"}
+              </Button>
+              {distanceKm != null && (
+                <span className={styles.distanceChip}>
+                  {distanceKm < 1
+                    ? `${Math.round(distanceKm * 1000)} m away`
+                    : `${distanceKm.toFixed(1)} km away`}
+                </span>
+              )}
+            </div>
+            <p className={styles.mapHint}>
+              {isResolvingMap
+                ? "Locating job position on map..."
+                : locationPermission === "denied"
+                  ? "Location access denied. Enable permission to estimate distance."
+                  : locationPermission === "unsupported"
+                    ? "Your browser does not support location services."
+                    : "This is the selected pickup location for this job."}
+            </p>
+          </div>
           <DetailSection label="Expected salary:">{formatKes(job.salary_amount)}</DetailSection>
           <Input
             type="date"

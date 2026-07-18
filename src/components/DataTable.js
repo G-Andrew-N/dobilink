@@ -1,7 +1,11 @@
-import Link from "next/link";
+"use client";
+
+import { useRouter } from "next/navigation";
 import styles from "./data-table.module.css";
 
 export default function DataTable({ columns, rows, rowHref }) {
+  const router = useRouter();
+
   return (
     <div className={styles.wrapper}>
       <table className={styles.table}>
@@ -15,23 +19,29 @@ export default function DataTable({ columns, rows, rowHref }) {
         <tbody>
           {rows.map((row, i) => {
             const href = rowHref ? rowHref(row) : null;
-            const content = (
-              <tr key={row.id || i} className={href ? styles.clickable : ""}>
+            return (
+              <tr
+                key={row.id || i}
+                className={href ? styles.clickable : ""}
+                onClick={href ? () => router.push(href) : undefined}
+                onKeyDown={
+                  href
+                    ? (event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          router.push(href);
+                        }
+                      }
+                    : undefined
+                }
+                tabIndex={href ? 0 : undefined}
+                role={href ? "link" : undefined}
+              >
                 {columns.map((col) => (
                   <td key={col.key}>{row[col.key]}</td>
                 ))}
               </tr>
             );
-
-            if (href) {
-              return (
-                <Link key={row.id || i} href={href} className={styles.rowLink}>
-                  {content}
-                </Link>
-              );
-            }
-
-            return content;
           })}
         </tbody>
       </table>

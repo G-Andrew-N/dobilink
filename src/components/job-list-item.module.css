@@ -3,6 +3,14 @@
   color: inherit;
 }
 
+.buttonReset {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+}
+
 .item {
   display: flex;
   align-items: center;

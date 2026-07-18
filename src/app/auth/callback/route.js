@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { getProfileSetupPath, isProfileComplete } from "@/lib/profile-completion";
 
 export async function GET(request) {
   const { searchParams, origin } = new URL(request.url);
@@ -26,7 +27,7 @@ export async function GET(request) {
   // Check if a profile row already exists
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, complete")
+    .select("role, complete, phone, national_id, location, date_of_birth, age, profile_picture_url, about, skills")
     .eq("id", user.id)
     .single();
 
@@ -46,10 +47,10 @@ export async function GET(request) {
   }
 
   const role = profile.role;
-  const isComplete = profile.complete === true;
+  const isComplete = isProfileComplete(profile, role);
 
   if (!isComplete) {
-    const dest = role === "employer" ? "/employer/profile" : "/attendee/profile";
+    const dest = getProfileSetupPath(role);
     return NextResponse.redirect(`${origin}${dest}`);
   }
 

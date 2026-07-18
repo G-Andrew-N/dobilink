@@ -9,6 +9,7 @@ import {
   PageHeader,
 } from "@/components/PageHeader";
 import { supabase } from "@/lib/supabaseClient";
+import { createNotification } from "@/lib/notifications";
 import { formatKes } from "@/lib/live-data";
 import styles from "@/styles/dashboard.module.css";
 
@@ -33,7 +34,7 @@ export default function JobDetailPage() {
       if (!session) return;
       const { data } = await supabase
         .from("jobs")
-        .select("id, title, period, location, description, salary_amount, status, attendee:profiles!jobs_assigned_attendee_id_fkey(name)")
+        .select("id, title, period, location, description, salary_amount, status, assigned_attendee_id, attendee:profiles!jobs_assigned_attendee_id_fkey(name)")
         .eq("id", params.id)
         .eq("employer_id", session.user.id)
         .maybeSingle();
@@ -125,6 +126,29 @@ export default function JobDetailPage() {
       }
 
       setJob((current) => ({ ...current, status: "active" }));
+
+      await createNotification({
+        recipientId: approvedApplication.attendee_id,
+        actorId: session.user.id,
+        role: "attendee",
+        type: "job_started",
+        title: "Job started",
+        message: `Your ${job.title} job has started.`,
+        link: `/attendee/recent-jobs/${job.id}`,
+        metadata: { job_id: job.id },
+      });
+
+      await createNotification({
+        recipientId: session.user.id,
+        actorId: session.user.id,
+        role: "employer",
+        type: "job_started",
+        title: "Job started",
+        message: `${job.title} is now active.`,
+        link: `/employer/jobs/${job.id}`,
+        metadata: { job_id: job.id },
+      });
+
       setStatus({
         type: "success",
         text: "Job started successfully. It now appears under Active Jobs.",
@@ -180,6 +204,31 @@ export default function JobDetailPage() {
         .eq("employer_id", session.user.id);
 
       setJob((current) => ({ ...current, status: "completed" }));
+
+      if (job.assigned_attendee_id) {
+        await createNotification({
+          recipientId: job.assigned_attendee_id,
+          actorId: session.user.id,
+          role: "attendee",
+          type: "job_completed",
+          title: "Job completed",
+          message: `${job.title} has been marked completed by the employer.`,
+          link: `/attendee/recent-jobs/${job.id}`,
+          metadata: { job_id: job.id },
+        });
+      }
+
+      await createNotification({
+        recipientId: session.user.id,
+        actorId: session.user.id,
+        role: "employer",
+        type: "job_completed",
+        title: "Job completed",
+        message: `${job.title} is now in Completed Jobs.`,
+        link: `/employer/recent-jobs/${job.id}`,
+        metadata: { job_id: job.id },
+      });
+
       setStatus({
         type: "success",
         text: "Job marked as completed. It will now appear under Completed Jobs.",

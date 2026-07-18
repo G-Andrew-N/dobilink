@@ -14,8 +14,9 @@ export default function SearchJobsPage() {
     async function load() {
       const { data } = await supabase
         .from("jobs")
-        .select("id, title, location, salary_amount")
+        .select("id, title, location, salary_amount, assigned_attendee_id")
         .in("status", ["open", "active"])
+        .is("assigned_attendee_id", null)
         .order("created_at", { ascending: false });
       setJobs(data || []);
     }

@@ -44,6 +44,50 @@
   top: 64px;
 }
 
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bellLink {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #000000;
+  background: var(--color-surface);
+  color: #000000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.bellIcon {
+  width: 18px;
+  height: 18px;
+}
+
+.bellBadge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.avatarLink {
+  display: inline-flex;
+}
+
 .avatar {
   width: 48px;
   height: 48px;
@@ -57,6 +101,15 @@
   font-weight: 700;
   font-size: 0.9375rem;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.avatarImage {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .container {
@@ -94,6 +147,15 @@
     height: 64px;
   }
 
+  .topActions {
+    gap: 8px;
+  }
+
+  .bellLink {
+    width: 38px;
+    height: 38px;
+  }
+
   .hamburger {
     display: flex;
   }
@@ -120,6 +182,16 @@
   .topBar {
     padding: 10px 12px;
     height: 56px;
+  }
+
+  .bellLink {
+    width: 34px;
+    height: 34px;
+  }
+
+  .bellIcon {
+    width: 16px;
+    height: 16px;
   }
 
   .container {

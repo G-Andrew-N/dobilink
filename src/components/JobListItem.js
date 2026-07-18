@@ -9,9 +9,11 @@ export default function JobListItem({
   href,
   meta,
   actions,
+  onClick,
+  itemClassName = "",
 }) {
   const content = (
-    <div className={styles.item}>
+    <div className={`${styles.item} ${itemClassName}`.trim()}>
       <div className={styles.info}>
         <h3 className={styles.title}>{title}</h3>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
@@ -24,9 +26,17 @@ export default function JobListItem({
 
   if (href) {
     return (
-      <Link href={href} className={styles.link}>
+      <Link href={href} className={styles.link} onClick={onClick}>
         {content}
       </Link>
+    );
+  }
+
+  if (onClick) {
+    return (
+      <button type="button" className={styles.buttonReset} onClick={onClick}>
+        {content}
+      </button>
     );
   }
 

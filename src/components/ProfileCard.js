@@ -5,6 +5,22 @@ import StarRating from "./StarRating";
 import Button from "./Button";
 import styles from "./profile-card.module.css";
 import { supabase } from "@/lib/supabaseClient";
+import { hasRequiredProfileFields } from "@/lib/profile-completion";
+import { uploadProfileImage } from "@/lib/profile-image";
+
+function calculateAge(dateOfBirth) {
+  if (!dateOfBirth) return null;
+  const today = new Date();
+  const birthDate = new Date(dateOfBirth);
+  let years = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    years -= 1;
+  }
+
+  return years;
+}
 
 export default function ProfileCard({
   user,
@@ -18,14 +34,22 @@ export default function ProfileCard({
 }) {
   const isAttendee = role === "attendee";
   const [isEditing, setIsEditing] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadMessage, setUploadMessage] = useState("");
   const [profile, setProfile] = useState({
     ...user,
     email: user.email || "",
     phone: user.phone || "",
+    date_of_birth: user.date_of_birth || "",
+    location: user.location || "",
+    national_id: user.national_id || "",
+    profile_picture_url: user.profile_picture_url || "",
     about: user.about || "",
     skills: skills ? [...skills] : [],
     age: age || "",
   });
+
+  const derivedAge = calculateAge(profile.date_of_birth);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -39,15 +63,25 @@ export default function ProfileCard({
     // Persist to Supabase
     const { data: { session } } = await supabase.auth.getSession();
     if (session) {
+      const nextProfile = {
+        ...profile,
+        age: derivedAge,
+        role,
+      };
+
       await supabase.from("profiles").upsert({
         id: session.user.id,
         name: profile.name,
         email: profile.email,
         phone: profile.phone,
+        date_of_birth: profile.date_of_birth,
+        location: profile.location,
+        national_id: profile.national_id,
+        profile_picture_url: profile.profile_picture_url,
         about: profile.about,
         skills: isAttendee ? profile.skills : null,
-        age: isAttendee ? profile.age : null,
-        complete: true,
+        age: Number.isFinite(derivedAge) ? derivedAge : null,
+        complete: hasRequiredProfileFields(nextProfile, role),
       });
     }
 
@@ -59,9 +93,53 @@ export default function ProfileCard({
     setProfile((current) => ({ ...current, [name]: value }));
   };
 
+  const handleImageUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file || isUploadingImage) return;
+
+    setIsUploadingImage(true);
+    setUploadMessage("");
+
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session) return;
+
+      const { data, error } = await uploadProfileImage({ file, userId: session.user.id });
+      if (error || !data?.publicUrl) {
+        setUploadMessage(error?.message || "Could not upload image.");
+        return;
+      }
+
+      setProfile((current) => ({
+        ...current,
+        profile_picture_url: data.publicUrl,
+      }));
+      setUploadMessage("Profile picture uploaded.");
+    } catch (error) {
+      console.error(error);
+      setUploadMessage("Could not upload image.");
+    } finally {
+      setIsUploadingImage(false);
+    }
+  };
+
   return (
     <div className={styles.card}>
-      <div className={styles.avatar}>{user.initials}</div>
+      <div className={styles.avatar}>
+        {profile.profile_picture_url ? (
+          <div
+            className={styles.avatarImage}
+            role="img"
+            aria-label={profile.name || "Profile"}
+            style={{ backgroundImage: `url(${profile.profile_picture_url})` }}
+          />
+        ) : (
+          user.initials
+        )}
+      </div>
 
       <div className={styles.ratingRow}>
         <StarRating rating={user.rating} size="lg" />
@@ -103,6 +181,59 @@ export default function ProfileCard({
               />
             </label>
 
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Date Of Birth</span>
+              <input
+                name="date_of_birth"
+                type="date"
+                value={profile.date_of_birth || ""}
+                onChange={handleChange}
+                required
+              />
+            </label>
+
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Age</span>
+              <input
+                name="age"
+                type="number"
+                value={derivedAge || ""}
+                readOnly
+                disabled
+              />
+            </label>
+
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Location</span>
+              <input
+                name="location"
+                value={profile.location || ""}
+                onChange={handleChange}
+                required
+              />
+            </label>
+
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>Profile Picture</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                disabled={isUploadingImage}
+              />
+              {uploadMessage && <span className={styles.helperText}>{uploadMessage}</span>}
+            </label>
+
+            <label className={styles.field}>
+              <span className={styles.fieldLabel}>ID Number</span>
+              <input
+                name="national_id"
+                value={profile.national_id || ""}
+                readOnly
+                disabled
+              />
+            </label>
+
             {isAttendee && (
               <>
                 <label className={styles.field}>
@@ -124,17 +255,6 @@ export default function ProfileCard({
                   />
                 </label>
 
-                <label className={styles.field}>
-                  <span className={styles.fieldLabel}>Age</span>
-                  <input
-                    name="age"
-                    type="number"
-                    min="18"
-                    value={profile.age || ""}
-                    onChange={handleChange}
-                    required
-                  />
-                </label>
               </>
             )}
           </div>
@@ -146,7 +266,7 @@ export default function ProfileCard({
               rows="5"
               value={profile.about || ""}
               onChange={handleChange}
-              required
+              required={isAttendee}
             />
           </label>
 
@@ -168,7 +288,7 @@ export default function ProfileCard({
                   {skill}
                 </span>
               ))}
-              {profile.age && <span className={styles.skill}>AGE {profile.age}</span>}
+              {derivedAge && <span className={styles.skill}>AGE {derivedAge}</span>}
             </div>
           )}
 
@@ -187,12 +307,24 @@ export default function ProfileCard({
               <span className={styles.detailValue}>{profile.email}</span>
             </div>
             <div className={styles.detail}>
-              <span className={styles.detailLabel}>ID (Generative)</span>
-              <span className={styles.detailValue}>{profile.id}</span>
+              <span className={styles.detailLabel}>ID</span>
+              <span className={styles.detailValue}>{profile.national_id || "Not set"}</span>
             </div>
             <div className={styles.detail}>
               <span className={styles.detailLabel}>PHONE</span>
               <span className={styles.detailValue}>{profile.phone}</span>
+            </div>
+            <div className={styles.detail}>
+              <span className={styles.detailLabel}>DATE OF BIRTH</span>
+              <span className={styles.detailValue}>{profile.date_of_birth || "Not set"}</span>
+            </div>
+            <div className={styles.detail}>
+              <span className={styles.detailLabel}>AGE</span>
+              <span className={styles.detailValue}>{derivedAge || "Not set"}</span>
+            </div>
+            <div className={styles.detail}>
+              <span className={styles.detailLabel}>LOCATION</span>
+              <span className={styles.detailValue}>{profile.location || "Not set"}</span>
             </div>
           </div>
 

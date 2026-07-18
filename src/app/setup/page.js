@@ -6,6 +6,7 @@ import Button from "@/components/Button";
 import { Select } from "@/components/Input";
 import styles from "@/app/login/auth.module.css";
 import { supabase } from "@/lib/supabaseClient";
+import { getProfileSetupPath } from "@/lib/profile-completion";
 
 export default function SetupPage() {
   const [role, setRole] = useState("");
@@ -27,9 +28,7 @@ export default function SetupPage() {
       .update({ role })
       .eq("id", session.user.id);
 
-    window.location.href = role === "employer"
-      ? "/employer/profile"
-      : "/attendee/profile";
+    window.location.href = getProfileSetupPath(role);
   };
 
   return (

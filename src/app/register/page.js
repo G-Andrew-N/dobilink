@@ -7,6 +7,7 @@ import Button from "@/components/Button";
 import Link from "next/link";
 import styles from "../login/auth.module.css";
 import { supabase } from "@/lib/supabaseClient";
+import { getProfileSetupPath } from "@/lib/profile-completion";
 
 export default function RegisterPage() {
   const [role, setRole] = useState("");
@@ -95,8 +96,7 @@ export default function RegisterPage() {
       // If email confirmation is disabled in Supabase, a session is returned.
       // In that case, send the new user straight to profile setup.
       if (data.session) {
-        window.location.href =
-          role === "employer" ? "/employer/profile" : "/attendee/profile";
+        window.location.href = getProfileSetupPath(role);
         return;
       }
 

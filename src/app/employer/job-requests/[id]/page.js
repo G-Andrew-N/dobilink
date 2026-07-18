@@ -11,6 +11,7 @@ import {
   PageHeader,
 } from "@/components/PageHeader";
 import { supabase } from "@/lib/supabaseClient";
+import { createNotification } from "@/lib/notifications";
 import { formatKes } from "@/lib/live-data";
 import styles from "@/styles/dashboard.module.css";
 
@@ -31,7 +32,7 @@ export default function JobRequestDetailPage() {
     async function load() {
       const { data } = await supabase
         .from("applications")
-        .select("id, job_id, attendee_id, expected_salary_amount, preferred_start_date, agreed_start_date, status, attendee:profiles!applications_attendee_id_fkey(name, about, skills, age, rating_avg), job:jobs!applications_job_id_fkey(employer_id, salary_amount)")
+        .select("id, job_id, attendee_id, expected_salary_amount, preferred_start_date, agreed_start_date, status, attendee:profiles!applications_attendee_id_fkey(name, about, skills, age, rating_avg), job:jobs!applications_job_id_fkey(employer_id, salary_amount, title)")
         .eq("id", params.id)
         .maybeSingle();
       setApplication(data || null);
@@ -112,6 +113,22 @@ export default function JobRequestDetailPage() {
         status: "Approved",
         agreed_start_date: agreedStartDate,
       }));
+
+      await createNotification({
+        recipientId: application.attendee_id,
+        actorId: session.user.id,
+        role: "attendee",
+        type: "application_approved",
+        title: "Application approved",
+        message: `Your application for ${application.job?.title || "a job"} was approved. Agreed start date: ${formatDate(agreedStartDate)}.`,
+        link: `/attendee/applications/${application.id}`,
+        metadata: {
+          application_id: application.id,
+          job_id: application.job_id,
+          agreed_start_date: agreedStartDate,
+        },
+      });
+
       setStatus({
         type: "success",
         text: "Application approved successfully. The job is pending until the agreed start date.",
