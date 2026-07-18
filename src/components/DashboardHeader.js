@@ -1,7 +1,33 @@
-import { MOCK_USER, getGreeting } from "@/lib/mock-data";
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+import { getGreeting, getInitials } from "@/lib/live-data";
 import styles from "./dashboard-header.module.css";
 
-export default function DashboardHeader({ user = MOCK_USER }) {
+export default function DashboardHeader() {
+  const [user, setUser] = useState({ name: "User", initials: "U" });
+
+  useEffect(() => {
+    async function loadUser() {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { data } = await supabase
+        .from("profiles")
+        .select("name")
+        .eq("id", session.user.id)
+        .maybeSingle();
+
+      const name = data?.name || session.user.email || "User";
+      setUser({ name, initials: getInitials(name) });
+    }
+
+    loadUser();
+  }, []);
+
   return (
     <header className={styles.header}>
       <div className={styles.greeting}>

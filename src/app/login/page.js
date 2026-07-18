@@ -1,19 +1,79 @@
+"use client";
+
+import { useState } from "react";
 import Logo from "@/components/Logo";
 import Input from "@/components/Input";
 import Button from "@/components/Button";
 import Link from "next/link";
 import styles from "./auth.module.css";
+import { supabase } from "@/lib/supabaseClient";
 
 export default function LoginPage() {
+  const [notice] = useState(() => {
+    if (typeof window === "undefined") return "";
+    const message = sessionStorage.getItem("auth_notice");
+    if (message) {
+      sessionStorage.removeItem("auth_notice");
+    }
+    return message || "";
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const formData = new FormData(form);
+    const email = formData.get("email");
+    const password = formData.get("password");
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) {
+        alert(error.message);
+        return;
+      }
+
+      // Check if the user has completed their profile
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role, complete")
+        .eq("id", data.user.id)
+        .single();
+
+      const role = profile?.role ?? data.user.user_metadata?.role;
+      const isComplete = profile?.complete === true;
+
+      if (!isComplete) {
+        // New user — send to their profile page to fill in details
+        window.location.href = role === "employer"
+          ? "/employer/profile"
+          : "/attendee/profile";
+      } else {
+        // Returning user — send straight to dashboard
+        window.location.href = role === "employer"
+          ? "/employer/dashboard"
+          : "/attendee/dashboard";
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Login failed. See console for details.");
+    }
+  };
+
   return (
     <div className={styles.page}>
       <div className={styles.card}>
         <Logo size="md" />
         <h1 className={styles.title}>Welcome back</h1>
 
-        <form className={styles.form}>
-          <Input label="Email" type="email" placeholder="Enter your email" />
-          <Button variant="primary" fullWidth size="lg">
+        {notice && <p className={styles.infoNotice}>{notice}</p>}
+
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <Input name="email" label="Email" type="email" placeholder="Enter your email" />
+          <Input name="password" label="Password" type="password" placeholder="Enter your password" />
+          <Button type="submit" variant="primary" fullWidth size="lg">
             CONTINUE
           </Button>
         </form>
@@ -22,7 +82,14 @@ export default function LoginPage() {
           <span>or</span>
         </div>
 
-        <Button variant="ghost" fullWidth size="lg">
+        <Button variant="ghost" fullWidth size="lg" onClick={async () => {
+          await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: {
+              redirectTo: `${window.location.origin}/auth/callback`,
+            },
+          });
+        }}>
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path
               fill="#4285F4"

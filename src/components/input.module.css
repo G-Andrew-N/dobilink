@@ -48,3 +48,34 @@
   resize: vertical;
   min-height: 100px;
 }
+
+@media (max-width: 768px) {
+  .label {
+    font-size: 0.75rem;
+  }
+
+  .input,
+  .select,
+  .textarea {
+    padding: 10px 14px;
+    font-size: 0.875rem;
+  }
+
+  .textarea {
+    min-height: 80px;
+  }
+}
+
+@media (max-width: 640px) {
+  .input,
+  .select,
+  .textarea {
+    padding: 8px 12px;
+    font-size: 0.8125rem;
+    border-radius: 4px;
+  }
+
+  .textarea {
+    min-height: 70px;
+  }
+}

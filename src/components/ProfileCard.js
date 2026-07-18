@@ -4,6 +4,7 @@ import { useState } from "react";
 import StarRating from "./StarRating";
 import Button from "./Button";
 import styles from "./profile-card.module.css";
+import { supabase } from "@/lib/supabaseClient";
 
 export default function ProfileCard({
   user,
@@ -26,13 +27,28 @@ export default function ProfileCard({
     age: age || "",
   });
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
 
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
+    }
+
+    // Persist to Supabase
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      await supabase.from("profiles").upsert({
+        id: session.user.id,
+        name: profile.name,
+        email: profile.email,
+        phone: profile.phone,
+        about: profile.about,
+        skills: isAttendee ? profile.skills : null,
+        age: isAttendee ? profile.age : null,
+        complete: true,
+      });
     }
 
     setIsEditing(false);

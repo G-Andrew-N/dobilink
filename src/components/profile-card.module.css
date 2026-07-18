@@ -118,6 +118,107 @@
   gap: 12px;
 }
 
+@media (max-width: 900px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .card {
+    padding: 24px;
+  }
+
+  .avatar {
+    width: 64px;
+    height: 64px;
+    font-size: 1.25rem;
+  }
+
+  .skills {
+    gap: 6px;
+  }
+
+  .skill {
+    padding: 4px 10px;
+    font-size: 0.7rem;
+  }
+
+  .details {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+
+  .form {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: 16px;
+  }
+
+  .avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1rem;
+    margin-bottom: 12px;
+  }
+
+  .ratingRow {
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .reviewCount {
+    font-size: 0.75rem;
+  }
+
+  .section {
+    margin-bottom: 16px;
+  }
+
+  .sectionTitle {
+    font-size: 0.7rem;
+    margin-bottom: 8px;
+  }
+
+  .about {
+    font-size: 0.875rem;
+  }
+
+  .details {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .detailLabel {
+    font-size: 0.625rem;
+  }
+
+  .detailValue {
+    font-size: 0.875rem;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .actions button {
+    width: 100%;
+  }
+
+  .form {
+    gap: 12px;
+  }
+}
+
 .field,
 .fieldWide {
   display: flex;

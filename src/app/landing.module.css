@@ -69,6 +69,31 @@
   border: 1px solid rgba(0,0,0,0.04);
 }
 
+@media (max-width: 1024px) {
+  .page {
+    gap: 32px;
+  }
+
+  .hero {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: 1fr;
+    padding: 40px 24px;
+  }
+
+  .tagline {
+    font-size: 2rem;
+  }
+
+  .illustration {
+    width: 100%;
+  }
+}
+
 @media (max-width: 768px) {
   .page {
     grid-template-columns: 1fr;
@@ -79,7 +104,76 @@
     font-size: 1.875rem;
   }
 
+  .subtitle {
+    font-size: 1rem;
+  }
+
+  .actions {
+    gap: 12px;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .actions button {
+    width: 100%;
+  }
+
   .illustration {
     grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .card {
+    padding: 20px 16px;
+    font-size: 0.875rem;
+  }
+
+  .cardImage {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 24px 16px;
+    gap: 24px;
+  }
+
+  .hero {
+    gap: 16px;
+  }
+
+  .tagline {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    font-size: 0.9375rem;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+
+  .illustration {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card {
+    padding: 16px 12px;
+    gap: 10px;
+    font-size: 0.8125rem;
+  }
+
+  .cardIcon {
+    font-size: 2rem;
+  }
+
+  .cardImage {
+    width: 64px;
+    height: 64px;
   }
 }

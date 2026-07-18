@@ -89,3 +89,76 @@
   background: var(--color-primary-light);
   color: var(--color-primary);
 }
+
+@media (max-width: 768px) {
+  .header {
+    gap: 12px;
+  }
+
+  .title {
+    font-size: 1rem;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+
+  .actionBar {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .detailPanel {
+    padding: 20px;
+  }
+
+  .detailSection {
+    margin-bottom: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .title {
+    font-size: 0.95rem;
+  }
+
+  .actions {
+    width: 100%;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .actionBar {
+    width: 100%;
+    gap: 8px;
+    flex-direction: column;
+  }
+
+  .detailPanel {
+    padding: 16px;
+  }
+
+  .detailSection {
+    margin-bottom: 12px;
+  }
+
+  .detailLabel {
+    font-size: 0.7rem;
+    margin-bottom: 6px;
+  }
+
+  .detailContent {
+    font-size: 0.875rem;
+  }
+
+  .badge {
+    padding: 3px 10px;
+    font-size: 0.65rem;
+  }
+}

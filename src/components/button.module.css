@@ -81,3 +81,37 @@
 .fullWidth {
   width: 100%;
 }
+
+@media (max-width: 768px) {
+  .sm {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+  }
+
+  .md {
+    padding: 10px 20px;
+    font-size: 0.8125rem;
+  }
+
+  .lg {
+    padding: 12px 24px;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .sm {
+    padding: 6px 10px;
+    font-size: 0.7rem;
+  }
+
+  .md {
+    padding: 8px 16px;
+    font-size: 0.75rem;
+  }
+
+  .lg {
+    padding: 10px 20px;
+    font-size: 0.875rem;
+  }
+}

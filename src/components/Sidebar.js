@@ -20,13 +20,17 @@ const attendeeLinks = [
   { href: "/attendee/recent-jobs", label: "Recent Jobs" },
 ];
 
-export default function Sidebar({ role = "employer" }) {
+export default function Sidebar({
+  role = "employer",
+  mobileOpen = false,
+  onCloseMobile = () => {},
+}) {
   const pathname = usePathname();
   const links = role === "employer" ? employerLinks : attendeeLinks;
   const roleLabel = role === "employer" ? "Employer" : "Attendee";
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} ${mobileOpen ? styles.mobileOpen : ""}`}>
       <nav className={styles.nav}>
         {links.map((link) => {
           const isActive =
@@ -39,6 +43,7 @@ export default function Sidebar({ role = "employer" }) {
               key={link.href}
               href={link.href}
               className={`${styles.link} ${isActive ? styles.active : ""}`}
+              onClick={onCloseMobile}
             >
               {link.label}
             </Link>

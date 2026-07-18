@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import Button from "@/components/Button";
 import StarRating from "@/components/StarRating";
 import {
@@ -5,25 +9,42 @@ import {
   DetailSection,
   PageHeader,
 } from "@/components/PageHeader";
-import { MOCK_EMPLOYER_JOBS } from "@/lib/mock-data";
-import { notFound } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
+import { formatKes } from "@/lib/live-data";
 import styles from "@/styles/dashboard.module.css";
 
-export default function EmployerRecentJobDetailPage({ params }) {
-  const job = MOCK_EMPLOYER_JOBS.find((j) => j.id === params.id);
-  if (!job) notFound();
+export default function EmployerRecentJobDetailPage() {
+  const params = useParams();
+  const [assignment, setAssignment] = useState(null);
+
+  useEffect(() => {
+    async function load() {
+      const { data } = await supabase
+        .from("assignments")
+        .select("id, paid_salary_amount, attendee:profiles!assignments_attendee_id_fkey(name, rating_avg), job:jobs!assignments_job_id_fkey(title, period, description)")
+        .eq("job_id", params.id)
+        .maybeSingle();
+      setAssignment(data || null);
+    }
+    if (params?.id) load();
+  }, [params?.id]);
+
+  if (!assignment) return <p style={{ padding: 20 }}>Loading assignment...</p>;
+
+  const job = assignment.job || {};
+  const attendee = assignment.attendee || {};
 
   return (
     <>
-      <PageHeader title={`${job.title}; ${job.attendee}`} />
+      <PageHeader title={`${job.title}; ${attendee.name || "Attendee"}`} />
 
       <div className={styles.detailGrid}>
         <DetailPanel>
           <div style={{ marginBottom: 16 }}>
-            <StarRating rating={4.5} size="lg" />
+            <StarRating rating={attendee.rating_avg || 0} size="lg" />
           </div>
-          <DetailSection label="Attendee:">{job.attendee}</DetailSection>
-          <DetailSection label="Paid salary:">{job.salary}</DetailSection>
+          <DetailSection label="Attendee:">{attendee.name || "N/A"}</DetailSection>
+          <DetailSection label="Paid salary:">{formatKes(assignment.paid_salary_amount)}</DetailSection>
           <DetailSection label="Period:">{job.period}</DetailSection>
           <DetailSection label="Job Description:">
             {job.description}

@@ -63,3 +63,27 @@
 .link:hover {
   text-decoration: underline;
 }
+
+.infoNotice {
+  font-size: 0.8125rem;
+  color: #8a6d1d;
+  background: #fff7dc;
+  border: 1px solid #f2d58f;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.passwordToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.passwordHint {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--color-text-light);
+  margin-top: -6px;
+}
