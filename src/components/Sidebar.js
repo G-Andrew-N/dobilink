@@ -40,6 +40,7 @@ export default function Sidebar({
   const links = role === "employer" ? employerLinks : attendeeLinks;
   const bottomLinks = role === "employer" ? employerBottomLinks : attendeeBottomLinks;
   const roleLabel = role === "employer" ? "Employer" : "Attendee";
+  const unreadBadgeLabel = unreadCount > 99 ? "99+" : unreadCount;
 
   const isLinkActive = (href) =>
     pathname === href || (href !== `/${role}/dashboard` && pathname.startsWith(href));
@@ -75,6 +76,19 @@ export default function Sidebar({
     };
   }, [pathname]);
 
+  useEffect(() => {
+    const handleNotificationOpened = (event) => {
+      const decrementBy = Number(event?.detail?.count || 1);
+      setUnreadCount((current) => Math.max(0, current - decrementBy));
+    };
+
+    window.addEventListener("notifications:opened", handleNotificationOpened);
+
+    return () => {
+      window.removeEventListener("notifications:opened", handleNotificationOpened);
+    };
+  }, []);
+
   return (
     <aside className={`${styles.sidebar} ${mobileOpen ? styles.mobileOpen : ""}`}>
       <nav className={styles.nav}>
@@ -90,7 +104,7 @@ export default function Sidebar({
             >
               <span className={styles.linkLabel}>{link.label}</span>
               {link.label === "Notifications" && unreadCount > 0 && (
-                <span className={styles.notifBadge}>{unreadCount}</span>
+                <span className={styles.notifBadge}>{unreadBadgeLabel}</span>
               )}
             </Link>
           );
@@ -111,7 +125,7 @@ export default function Sidebar({
               >
                 <span className={styles.linkLabel}>{link.label}</span>
                 {link.label === "Notifications" && unreadCount > 0 && (
-                  <span className={styles.notifBadge}>{unreadCount}</span>
+                  <span className={styles.notifBadge}>{unreadBadgeLabel}</span>
                 )}
               </Link>
             );

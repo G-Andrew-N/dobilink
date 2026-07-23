@@ -2,17 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Logo from "./Logo";
 import Sidebar from "./Sidebar";
 import { supabase } from "@/lib/supabaseClient";
 import { getInitials } from "@/lib/live-data";
-import { getProfileSetupPath, isProfileComplete } from "@/lib/profile-completion";
 import styles from "./dashboard-layout.module.css";
 
 export default function DashboardLayout({ children, role = "employer" }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState({ name: "User", initials: "U", profilePictureUrl: "" });
   const [unreadCount, setUnreadCount] = useState(0);
@@ -21,69 +19,28 @@ export default function DashboardLayout({ children, role = "employer" }) {
   useEffect(() => {
     let cancelled = false;
 
-    async function validateAccessAndLoadUser() {
+    async function loadUser() {
       const {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session) {
         if (!cancelled) {
+          const nextPath = typeof window !== "undefined" ? window.location.pathname : "/";
           sessionStorage.setItem(
             "auth_notice",
             "Please log in to continue."
           );
           setAccessState("denied");
-          router.replace(`/login?next=${encodeURIComponent(pathname || "/")}`);
+          router.replace(`/login?next=${encodeURIComponent(nextPath || "/")}`);
         }
         return;
       }
 
       const { data } = await supabase
         .from("profiles")
-        .select("name, role, complete, phone, national_id, location, date_of_birth, age, profile_picture_url, about, skills")
+        .select("name, profile_picture_url")
         .eq("id", session.user.id)
         .maybeSingle();
-
-      const profileRole = data?.role;
-      if (profileRole !== role) {
-        if (!cancelled) {
-          sessionStorage.setItem(
-            "auth_notice",
-            "Access denied for this section. You were redirected to your dashboard."
-          );
-          setAccessState("denied");
-          router.replace(
-            profileRole === "employer"
-              ? "/employer/dashboard"
-              : profileRole === "attendee"
-                ? "/attendee/dashboard"
-                : "/setup"
-          );
-        }
-        return;
-      }
-
-      const setupPath = getProfileSetupPath(role);
-      const completed = isProfileComplete(data, role);
-
-      if (!completed && pathname !== setupPath) {
-        if (!cancelled) {
-          sessionStorage.setItem(
-            "auth_notice",
-            "Complete your profile setup before accessing the rest of your account."
-          );
-          setAccessState("denied");
-          router.replace(setupPath);
-        }
-        return;
-      }
-
-      if (completed && pathname === setupPath) {
-        if (!cancelled) {
-          setAccessState("denied");
-          router.replace(role === "employer" ? "/employer/dashboard" : "/attendee/dashboard");
-        }
-        return;
-      }
 
       const name = data?.name || session.user.email || "User";
 
@@ -104,16 +61,45 @@ export default function DashboardLayout({ children, role = "employer" }) {
       }
     }
 
-    validateAccessAndLoadUser();
+    loadUser();
 
     return () => {
       cancelled = true;
     };
-  }, [pathname, role, router]);
+  }, [router]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handleScroll = () => {
+      setMobileMenuOpen(false);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const handleNotificationOpened = (event) => {
+      const decrementBy = Number(event?.detail?.count || 1);
+      setUnreadCount((current) => Math.max(0, current - decrementBy));
+    };
+
+    window.addEventListener("notifications:opened", handleNotificationOpened);
+
+    return () => {
+      window.removeEventListener("notifications:opened", handleNotificationOpened);
+    };
+  }, []);
 
   if (accessState !== "allowed") {
     return <div style={{ padding: 24 }}>Checking access...</div>;
   }
+
+  const unreadBadgeLabel = unreadCount > 99 ? "99+" : unreadCount;
 
   return (
     <div className={styles.layout} data-role={role}>
@@ -151,7 +137,7 @@ export default function DashboardLayout({ children, role = "employer" }) {
                 strokeLinecap="round"
               />
             </svg>
-            {unreadCount > 0 && <span className={styles.bellBadge}>{unreadCount}</span>}
+            {unreadCount > 0 && <span className={styles.bellBadge}>{unreadBadgeLabel}</span>}
           </Link>
           <Link href={`/${role}/profile`} className={styles.avatarLink} aria-label={user.name}>
             <div className={styles.avatar}>
@@ -183,6 +169,7 @@ export default function DashboardLayout({ children, role = "employer" }) {
         />
         <main className={styles.main}>{children}</main>
       </div>
+
     </div>
   );
 }

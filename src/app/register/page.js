@@ -8,6 +8,8 @@ import Link from "next/link";
 import styles from "../login/auth.module.css";
 import { supabase } from "@/lib/supabaseClient";
 import { getProfileSetupPath } from "@/lib/profile-completion";
+import { isValidKenyanPhone, normalizeKenyanPhone } from "@/lib/phone";
+import { showToast } from "@/lib/toast";
 
 export default function RegisterPage() {
   const [role, setRole] = useState("");
@@ -51,17 +53,26 @@ export default function RegisterPage() {
     const confirmPassword = formData.get("confirmPassword");
     const role = formData.get("role");
     const expertise = formData.get("expertise") || null;
-    const phone = formData.get("phone") || null;
+    const phoneRaw = String(formData.get("phone") || "").trim();
+    const phone = phoneRaw ? normalizeKenyanPhone(phoneRaw) : null;
     const national_id = formData.get("id") || null;
 
     if (password !== confirmPassword) {
-      alert("Password and Confirm Password do not match.");
+      showToast({ message: "Password and Confirm Password do not match.", type: "error" });
       return;
     }
 
     const passwordError = validatePasswordStrength(password);
     if (passwordError) {
-      alert(passwordError);
+      showToast({ message: passwordError, type: "error" });
+      return;
+    }
+
+    if (!phoneRaw || !isValidKenyanPhone(phoneRaw)) {
+      showToast({
+        message: "Enter a valid Kenyan phone number (e.g. 0712345678 or +254712345678).",
+        type: "error",
+      });
       return;
     }
 
@@ -75,7 +86,7 @@ export default function RegisterPage() {
       });
 
       if (error) {
-        alert(error.message);
+        showToast({ message: error.message, type: "error" });
         return;
       }
 
@@ -101,13 +112,14 @@ export default function RegisterPage() {
       }
 
       // If no session is returned, email confirmation is likely still enabled.
-      alert(
-        "Registration created. To skip email confirmation, disable 'Confirm email' in Supabase Auth settings."
-      );
+      showToast({
+        message: "Registration created. To skip email confirmation, disable 'Confirm email' in Supabase Auth settings.",
+        type: "success",
+      });
       window.location.href = "/login";
     } catch (err) {
       console.error(err);
-      alert("Registration failed. See console for details.");
+      showToast({ message: "Registration failed. See console for details.", type: "error" });
     }
   };
 
@@ -154,7 +166,6 @@ export default function RegisterPage() {
             onChange={handleRoleChange}
             required
             options={[
-              { value: "", label: "Select role" },
               { value: "employer", label: "Employer" },
               { value: "attendee", label: "Attendee (Worker)" },
             ]}
@@ -177,7 +188,15 @@ export default function RegisterPage() {
           )}
 
           <Input name="id" label="ID:" placeholder="National ID number" />
-          <Input name="phone" label="Phone No." type="tel" placeholder="Enter phone number" />
+          <Input
+            name="phone"
+            label="Phone No."
+            type="tel"
+            placeholder="e.g. 0712345678 or +254712345678"
+            pattern="^(?:\\+254|254|0)(7\\d{8}|1\\d{8})$"
+            title="Use a valid Kenyan phone number, for example 0712345678 or +254712345678"
+            required
+          />
           <Button type="submit" variant="primary" fullWidth size="lg">
             REGISTER
           </Button>

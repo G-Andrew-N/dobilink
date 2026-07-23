@@ -58,6 +58,59 @@
   margin-top: 24px;
 }
 
+.personSummary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.personAvatarImage,
+.personAvatarFallback {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  flex-shrink: 0;
+}
+
+.personAvatarImage {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.personAvatarFallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #0f172a;
+  background: #e2e8f0;
+}
+
+.personSummaryText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.personSummaryLabel {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.personSummaryName {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
 .statusMessage {
   margin-top: 10px;
   padding: 10px 12px;

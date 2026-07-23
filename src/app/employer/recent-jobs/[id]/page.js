@@ -12,6 +12,7 @@ import {
 import { supabase } from "@/lib/supabaseClient";
 import { createNotification } from "@/lib/notifications";
 import { formatKes } from "@/lib/live-data";
+import { showToast } from "@/lib/toast";
 import styles from "@/styles/dashboard.module.css";
 
 export default function EmployerRecentJobDetailPage() {
@@ -53,10 +54,9 @@ export default function EmployerRecentJobDetailPage() {
           setExistingReviewId(existingReview.id);
           setReviewRating(existingReview.rating || 5);
           setReviewText(existingReview.text || "");
-          setReviewStatus({
-            type: "success",
-            text: "Review already submitted. It cannot be changed.",
-          });
+          const message = "Review already submitted. It cannot be changed.";
+          setReviewStatus({ type: "success", text: message });
+          showToast({ message, type: "success" });
         }
       }
     }
@@ -68,15 +68,16 @@ export default function EmployerRecentJobDetailPage() {
     if (!assignment || isSubmittingReview) return;
 
     if (existingReviewId) {
-      setReviewStatus({
-        type: "error",
-        text: "Review already submitted. It cannot be changed.",
-      });
+      const message = "Review already submitted. It cannot be changed.";
+      setReviewStatus({ type: "error", text: message });
+      showToast({ message, type: "error" });
       return;
     }
 
     if (!reviewText.trim()) {
-      setReviewStatus({ type: "error", text: "Please add a short review before submitting." });
+      const message = "Please add a short review before submitting.";
+      setReviewStatus({ type: "error", text: message });
+      showToast({ message, type: "error" });
       return;
     }
 
@@ -89,7 +90,9 @@ export default function EmployerRecentJobDetailPage() {
       } = await supabase.auth.getSession();
 
       if (!session) {
-        setReviewStatus({ type: "error", text: "Please log in and try again." });
+        const message = "Please log in and try again.";
+        setReviewStatus({ type: "error", text: message });
+        showToast({ message, type: "error" });
         return;
       }
 
@@ -111,7 +114,9 @@ export default function EmployerRecentJobDetailPage() {
       if (reviewId) setExistingReviewId(reviewId);
 
       if (error) {
-        setReviewStatus({ type: "error", text: "Could not submit review. Please try again." });
+        const message = "Could not submit review. Please try again.";
+        setReviewStatus({ type: "error", text: message });
+        showToast({ message, type: "error" });
         return;
       }
 
@@ -139,13 +144,17 @@ export default function EmployerRecentJobDetailPage() {
         },
       }));
 
+      const successMessage = "Review submitted successfully. It cannot be changed.";
       setReviewStatus({
         type: "success",
-        text: "Review submitted successfully. It cannot be changed.",
+        text: successMessage,
       });
+      showToast({ message: successMessage, type: "success" });
     } catch (error) {
       console.error(error);
-      setReviewStatus({ type: "error", text: "Could not submit review. Please try again." });
+      const message = "Could not submit review. Please try again.";
+      setReviewStatus({ type: "error", text: message });
+      showToast({ message, type: "error" });
     } finally {
       setIsSubmittingReview(false);
     }

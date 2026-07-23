@@ -13,6 +13,9 @@ import {
 import { supabase } from "@/lib/supabaseClient";
 import { createNotification } from "@/lib/notifications";
 import { formatKes } from "@/lib/live-data";
+import { buildScheduleWindow, windowsOverlap } from "@/lib/schedule-overlap";
+import { showToast } from "@/lib/toast";
+import { fetchPublicProfile } from "@/lib/public-profile";
 import styles from "@/styles/dashboard.module.css";
 
 const LocationPickerMap = dynamic(() => import("@/components/LocationPickerMap"), {
@@ -49,6 +52,7 @@ export default function SearchJobDetailPage() {
   const [preferredStartDate, setPreferredStartDate] = useState("");
   const [applyStatus, setApplyStatus] = useState({ type: "", text: "" });
   const [isApplying, setIsApplying] = useState(false);
+  const [employer, setEmployer] = useState(null);
   const minStartDate = new Date().toISOString().split("T")[0];
   const distanceKm = userPosition
     ? getDistanceKm(userPosition, mapPosition)
@@ -101,6 +105,11 @@ export default function SearchJobDetailPage() {
 
       if (!data || cancelled) return;
 
+      const employerProfile = await fetchPublicProfile(data.employer_id);
+      if (!cancelled) {
+        setEmployer(employerProfile);
+      }
+
       const hasStoredCoordinates =
         data.location_lat != null && data.location_lng != null;
 
@@ -125,10 +134,12 @@ export default function SearchJobDetailPage() {
     if (!job || isApplying) return;
 
     if (!preferredStartDate) {
+      const message = "Application not successful. Please select your preferred start date.";
       setApplyStatus({
         type: "error",
-        text: "Application not successful. Please select your preferred start date.",
+        text: message,
       });
+      showToast({ message, type: "error" });
       return;
     }
 
@@ -141,10 +152,67 @@ export default function SearchJobDetailPage() {
       } = await supabase.auth.getSession();
 
       if (!session) {
+        const message = "Application not successful. Please log in and try again.";
         setApplyStatus({
           type: "error",
-          text: "Application not successful. Please log in and try again.",
+          text: message,
         });
+        showToast({ message, type: "error" });
+        return;
+      }
+
+      const selectedStartDate = String(preferredStartDate).split("T")[0];
+
+      const currentWindow = buildScheduleWindow(selectedStartDate, job.period);
+
+      const { data: existingApplications } = await supabase
+        .from("applications")
+        .select("id, job_id, status, preferred_start_date, agreed_start_date, job:jobs!inner(period, title)")
+        .eq("attendee_id", session.user.id)
+        .order("created_at", { ascending: false });
+
+      const { data: activeAssignments } = await supabase
+        .from("assignments")
+        .select("id, status, started_at, job:jobs!assignments_job_id_fkey(title, period)")
+        .eq("attendee_id", session.user.id)
+        .eq("status", "active");
+
+      const conflictsWithExistingApplication = (existingApplications || []).some((application) => {
+        const status = String(application.status || "").toLowerCase();
+        if (!["pending", "approved"].includes(status)) return false;
+
+        const scheduledStart =
+          status === "approved"
+            ? application.agreed_start_date || application.preferred_start_date
+            : application.preferred_start_date;
+
+        const existingWindow = buildScheduleWindow(scheduledStart, application.job?.period);
+        return windowsOverlap(currentWindow, existingWindow);
+      });
+
+      if (conflictsWithExistingApplication) {
+        const message =
+          "Application not successful. You already have another pending/approved job scheduled for this time.";
+        setApplyStatus({
+          type: "error",
+          text: message,
+        });
+        showToast({ message, type: "error" });
+        return;
+      }
+
+      const conflictsWithActiveAssignment = (activeAssignments || []).some((assignment) => {
+        const assignmentWindow = buildScheduleWindow(assignment.started_at, assignment.job?.period);
+        return windowsOverlap(currentWindow, assignmentWindow);
+      });
+
+      if (conflictsWithActiveAssignment) {
+        const message = "Application not successful. You already have an ongoing job during this time.";
+        setApplyStatus({
+          type: "error",
+          text: message,
+        });
+        showToast({ message, type: "error" });
         return;
       }
 
@@ -152,25 +220,29 @@ export default function SearchJobDetailPage() {
         job_id: job.id,
         attendee_id: session.user.id,
         expected_salary_amount: job.salary_amount,
-        preferred_start_date: preferredStartDate,
+        preferred_start_date: selectedStartDate,
         status: "Pending",
       });
 
       if (error) {
         const alreadyApplied = error.code === "23505";
+        const message = alreadyApplied
+          ? "Application not successful. You already applied for this job."
+          : "Application not successful. Please try again.";
         setApplyStatus({
           type: "error",
-          text: alreadyApplied
-            ? "Application not successful. You already applied for this job."
-            : "Application not successful. Please try again.",
+          text: message,
         });
+        showToast({ message, type: "error" });
         return;
       }
 
+      const successMessage = `Application successful. Your preferred start date is ${selectedStartDate}.`;
       setApplyStatus({
         type: "success",
-        text: `Application successful. Your preferred start date is ${preferredStartDate}.`,
+        text: successMessage,
       });
+      showToast({ message: successMessage, type: "success" });
 
       await createNotification({
         recipientId: job.employer_id,
@@ -182,15 +254,17 @@ export default function SearchJobDetailPage() {
         link: "/employer/job-requests",
         metadata: {
           job_id: job.id,
-          preferred_start_date: preferredStartDate,
+          preferred_start_date: selectedStartDate,
         },
       });
     } catch (error) {
       console.error(error);
+      const message = "Application not successful. Please try again.";
       setApplyStatus({
         type: "error",
-        text: "Application not successful. Please try again.",
+        text: message,
       });
+      showToast({ message, type: "error" });
     } finally {
       setIsApplying(false);
     }
@@ -223,6 +297,7 @@ export default function SearchJobDetailPage() {
   };
 
   if (!job) return <p style={{ padding: 20 }}>Loading job...</p>;
+  const employerProfile = employer || {};
 
   return (
     <>
@@ -230,7 +305,30 @@ export default function SearchJobDetailPage() {
 
       <div className={styles.detailGrid}>
         <DetailPanel>
+          <div className={styles.personSummary}>
+            {employerProfile.profile_picture_url ? (
+              <div
+                className={styles.personAvatarImage}
+                role="img"
+                aria-label={employerProfile.name || "Employer"}
+                style={{ backgroundImage: `url(${employerProfile.profile_picture_url})` }}
+              />
+            ) : (
+              <div className={styles.personAvatarFallback} aria-hidden="true">
+                {(employerProfile.name || "E").charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className={styles.personSummaryText}>
+              <p className={styles.personSummaryLabel}>Employer</p>
+              <p className={styles.personSummaryName}>{employerProfile.name || "Employer"}</p>
+            </div>
+          </div>
+
           <DetailSection label="Salary">{formatKes(job.salary_amount)}</DetailSection>
+          <DetailSection label="Employer:">{employerProfile.name || "Employer"}</DetailSection>
+          <DetailSection label="Phone:">{employerProfile.phone || "Not provided"}</DetailSection>
+          <DetailSection label="Location:">{employerProfile.location || "Not provided"}</DetailSection>
+          <DetailSection label="About Employer:">{employerProfile.about || "Not provided"}</DetailSection>
           <DetailSection label="Location">{job.location}</DetailSection>
           <DetailSection label="Period:">{job.period}</DetailSection>
           <DetailSection label="Job Description:">

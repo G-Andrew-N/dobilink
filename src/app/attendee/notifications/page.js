@@ -33,6 +33,12 @@ export default function AttendeeNotificationsPage() {
             : notification
         )
       );
+
+      window.dispatchEvent(
+        new CustomEvent("notifications:opened", {
+          detail: { count: 1 },
+        })
+      );
     }
   };
 

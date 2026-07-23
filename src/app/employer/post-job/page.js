@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Input, { TextArea } from "@/components/Input";
 import Button from "@/components/Button";
 import { TagGroup } from "@/components/TagSelect";
 import { PageHeader } from "@/components/PageHeader";
 import { supabase } from "@/lib/supabaseClient";
+import { showToast } from "@/lib/toast";
 import styles from "@/styles/dashboard.module.css";
 
 const LocationPickerMap = dynamic(() => import("@/components/LocationPickerMap"), {
@@ -48,6 +49,11 @@ export default function PostJobPage() {
   const [isSearchingLocation, setIsSearchingLocation] = useState(false);
   const [status, setStatus] = useState({ type: "", text: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!status.text) return;
+    showToast({ message: status.text, type: status.type || "success", duration: 3000 });
+  }, [status]);
 
   const handleMapLocationPick = async ({ lat, lng }) => {
     setMapPosition({ lat, lng });
@@ -192,7 +198,7 @@ export default function PostJobPage() {
         if (!error) {
           setStatus({
             type: "success",
-            text: "Job post successful. Map coordinates were skipped because DB location columns are missing. Run the latest SQL migration to enable attendee map highlighting.",
+            text: "job posted successfully.",
           });
           form.reset();
           setRole("NANNY");
@@ -211,7 +217,7 @@ export default function PostJobPage() {
 
       setStatus({
         type: "success",
-        text: "Job post successful. The job has been saved to the database and is now listed under Pending Jobs.",
+        text: "job posted successfully.",
       });
       form.reset();
       setRole("NANNY");
@@ -293,15 +299,6 @@ export default function PostJobPage() {
         <Button variant="accent" size="lg" type="submit" disabled={isSubmitting}>
           {isSubmitting ? "POSTING..." : "POST JOB"}
         </Button>
-        {status.text && (
-          <p
-            className={`${styles.statusMessage} ${
-              status.type === "success" ? styles.statusSuccess : styles.statusError
-            }`}
-          >
-            {status.text}
-          </p>
-        )}
       </form>
     </>
   );

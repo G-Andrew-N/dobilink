@@ -32,7 +32,7 @@ export default function ApplicationDetailPage() {
 
       const { data } = await supabase
         .from("applications")
-        .select("id, status, preferred_start_date, agreed_start_date, expected_salary_amount, job:jobs!inner(title, period, description, employer:profiles!jobs_employer_id_fkey(name, email))")
+        .select("id, status, preferred_start_date, agreed_start_date, expected_salary_amount, job:jobs!inner(title, period, description, employer:profiles!jobs_employer_id_fkey(name, email, profile_picture_url))")
         .eq("id", params.id)
         .eq("attendee_id", session.user.id)
         .maybeSingle();
@@ -43,6 +43,8 @@ export default function ApplicationDetailPage() {
 
   if (!application) return <p style={{ padding: 20 }}>Loading application...</p>;
 
+  const employerName = application.job?.employer?.name || "Employer";
+  const employerPictureUrl = application.job?.employer?.profile_picture_url || "";
   const employerEmail = application.job?.employer?.email?.trim();
   const gmailComposeUrl = employerEmail
     ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
@@ -59,8 +61,27 @@ export default function ApplicationDetailPage() {
 
       <div className={styles.detailGrid}>
         <DetailPanel>
+          <div className={styles.personSummary}>
+            {employerPictureUrl ? (
+              <div
+                className={styles.personAvatarImage}
+                role="img"
+                aria-label={employerName}
+                style={{ backgroundImage: `url(${employerPictureUrl})` }}
+              />
+            ) : (
+              <div className={styles.personAvatarFallback} aria-hidden="true">
+                {employerName.charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div className={styles.personSummaryText}>
+              <p className={styles.personSummaryLabel}>Employer</p>
+              <p className={styles.personSummaryName}>{employerName}</p>
+            </div>
+          </div>
+
           <DetailSection label="Period:">{application.job?.period}</DetailSection>
-          <DetailSection label="Employer">{application.job?.employer?.name || "N/A"}</DetailSection>
+          <DetailSection label="Employer">{employerName}</DetailSection>
           <DetailSection label="Job Description:">
             {application.job?.description}
           </DetailSection>

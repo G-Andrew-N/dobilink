@@ -8,6 +8,7 @@ import Link from "next/link";
 import styles from "./auth.module.css";
 import { supabase } from "@/lib/supabaseClient";
 import { getProfileSetupPath, isProfileComplete } from "@/lib/profile-completion";
+import { showToast } from "@/lib/toast";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -36,7 +37,7 @@ export default function LoginPage() {
         password,
       });
       if (error) {
-        alert(error.message);
+        showToast({ message: error.message, type: "error" });
         return;
       }
 
@@ -61,7 +62,7 @@ export default function LoginPage() {
       }
     } catch (err) {
       console.error(err);
-      alert("Login failed. See console for details.");
+      showToast({ message: "Login failed. See console for details.", type: "error" });
     }
   };
 

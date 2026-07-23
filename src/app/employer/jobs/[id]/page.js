@@ -11,6 +11,7 @@ import {
 import { supabase } from "@/lib/supabaseClient";
 import { createNotification } from "@/lib/notifications";
 import { formatKes } from "@/lib/live-data";
+import { showToast } from "@/lib/toast";
 import styles from "@/styles/dashboard.module.css";
 
 export default function JobDetailPage() {
@@ -59,18 +60,22 @@ export default function JobDetailPage() {
     const agreedStartDate = String(approvedApplication.agreed_start_date || "").split("T")[0];
 
     if (!agreedStartDate) {
+      const message = "Could not start job. No agreed start date has been set.";
       setStatus({
         type: "error",
-        text: "Could not start job. No agreed start date has been set.",
+        text: message,
       });
+      showToast({ message, type: "error" });
       return;
     }
 
     if (agreedStartDate > today) {
+      const message = `This job is scheduled for ${formatDate(agreedStartDate)}. You can start it on or after that date.`;
       setStatus({
         type: "error",
-        text: `This job is scheduled for ${formatDate(agreedStartDate)}. You can start it on or after that date.`,
+        text: message,
       });
+      showToast({ message, type: "error" });
       return;
     }
 
@@ -83,10 +88,12 @@ export default function JobDetailPage() {
       } = await supabase.auth.getSession();
 
       if (!session) {
+        const message = "Could not start job. Please log in and try again.";
         setStatus({
           type: "error",
-          text: "Could not start job. Please log in and try again.",
+          text: message,
         });
+        showToast({ message, type: "error" });
         return;
       }
 
@@ -104,10 +111,12 @@ export default function JobDetailPage() {
       );
 
       if (assignmentError) {
+        const message = "Could not start job. Failed to activate assignment.";
         setStatus({
           type: "error",
-          text: "Could not start job. Failed to activate assignment.",
+          text: message,
         });
+        showToast({ message, type: "error" });
         return;
       }
 
@@ -118,10 +127,12 @@ export default function JobDetailPage() {
         .eq("employer_id", session.user.id);
 
       if (jobError) {
+        const message = "Could not start job. Failed to update job status.";
         setStatus({
           type: "error",
-          text: "Could not start job. Failed to update job status.",
+          text: message,
         });
+        showToast({ message, type: "error" });
         return;
       }
 
@@ -149,16 +160,20 @@ export default function JobDetailPage() {
         metadata: { job_id: job.id },
       });
 
+      const successMessage = "Job started successfully. It now appears under Active Jobs.";
       setStatus({
         type: "success",
-        text: "Job started successfully. It now appears under Active Jobs.",
+        text: successMessage,
       });
+      showToast({ message: successMessage, type: "success" });
     } catch (error) {
       console.error(error);
+      const message = "Could not start job. Please try again.";
       setStatus({
         type: "error",
-        text: "Could not start job. Please try again.",
+        text: message,
       });
+      showToast({ message, type: "error" });
     } finally {
       setIsStarting(false);
     }
@@ -176,10 +191,12 @@ export default function JobDetailPage() {
       } = await supabase.auth.getSession();
 
       if (!session) {
+        const message = "Could not complete job. Please log in and try again.";
         setStatus({
           type: "error",
-          text: "Could not complete job. Please log in and try again.",
+          text: message,
         });
+        showToast({ message, type: "error" });
         return;
       }
 
@@ -190,10 +207,12 @@ export default function JobDetailPage() {
         .eq("employer_id", session.user.id);
 
       if (jobError) {
+        const message = "Could not complete job. Please try again.";
         setStatus({
           type: "error",
-          text: "Could not complete job. Please try again.",
+          text: message,
         });
+        showToast({ message, type: "error" });
         return;
       }
 
@@ -229,16 +248,20 @@ export default function JobDetailPage() {
         metadata: { job_id: job.id },
       });
 
+      const successMessage = "Job marked as completed. It will now appear under Completed Jobs.";
       setStatus({
         type: "success",
-        text: "Job marked as completed. It will now appear under Completed Jobs.",
+        text: successMessage,
       });
+      showToast({ message: successMessage, type: "success" });
     } catch (error) {
       console.error(error);
+      const message = "Could not complete job. Please try again.";
       setStatus({
         type: "error",
-        text: "Could not complete job. Please try again.",
+        text: message,
       });
+      showToast({ message, type: "error" });
     } finally {
       setIsCompleting(false);
     }

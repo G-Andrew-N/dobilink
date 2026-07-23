@@ -12,6 +12,7 @@ import {
 import { supabase } from "@/lib/supabaseClient";
 import { createNotification } from "@/lib/notifications";
 import { formatKes } from "@/lib/live-data";
+import { showToast } from "@/lib/toast";
 import styles from "@/styles/dashboard.module.css";
 
 function getTaskEndDate(startedAt, period) {
@@ -84,7 +85,9 @@ export default function AttendeeRecentJobDetailPage() {
     );
 
     if (alreadyCompleted) {
-      setStatus({ type: "error", text: "Task is already completed." });
+      const message = "Task is already completed.";
+      setStatus({ type: "error", text: message });
+      showToast({ message, type: "error" });
       return;
     }
 
@@ -97,7 +100,9 @@ export default function AttendeeRecentJobDetailPage() {
       } = await supabase.auth.getSession();
 
       if (!session) {
-        setStatus({ type: "error", text: "Please log in and try again." });
+        const message = "Please log in and try again.";
+        setStatus({ type: "error", text: message });
+        showToast({ message, type: "error" });
         return;
       }
 
@@ -108,7 +113,9 @@ export default function AttendeeRecentJobDetailPage() {
         .eq("attendee_id", session.user.id);
 
       if (assignmentError) {
-        setStatus({ type: "error", text: "Could not mark task complete. Please try again." });
+        const message = "Could not mark task complete. Please try again.";
+        setStatus({ type: "error", text: message });
+        showToast({ message, type: "error" });
         return;
       }
 
@@ -140,10 +147,14 @@ export default function AttendeeRecentJobDetailPage() {
           status: "completed",
         },
       }));
-      setStatus({ type: "success", text: "Task marked completed. Employer has been notified to rate and review your work." });
+      const successMessage = "Task marked completed. Employer has been notified to rate and review your work.";
+      setStatus({ type: "success", text: successMessage });
+      showToast({ message: successMessage, type: "success" });
     } catch (error) {
       console.error(error);
-      setStatus({ type: "error", text: "Could not mark task complete. Please try again." });
+      const message = "Could not mark task complete. Please try again.";
+      setStatus({ type: "error", text: message });
+      showToast({ message, type: "error" });
     } finally {
       setIsCompleting(false);
     }

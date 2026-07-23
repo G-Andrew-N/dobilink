@@ -1,5 +1,6 @@
 import { Geist } from "next/font/google";
 import "./globals.css";
+import ToastHost from "@/components/ToastHost";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,7 +16,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={geistSans.variable} data-role="employer">
-      <body>{children}</body>
+      <body>
+        <ToastHost />
+        {children}
+      </body>
     </html>
   );
 }

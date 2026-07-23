@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   CircleMarker,
   MapContainer,
@@ -36,6 +36,8 @@ export default function LocationPickerMap({
   interactive = true,
   zoom = 14,
 }) {
+  const mapRef = useRef(null);
+
   const center = useMemo(
     () => [position.lat, position.lng],
     [position.lat, position.lng]
@@ -51,9 +53,24 @@ export default function LocationPickerMap({
     onLocationPick({ lat: latlng.lat, lng: latlng.lng });
   };
 
+  useEffect(() => {
+    return () => {
+      // Prevent leaflet from reusing a stale container during fast remounts.
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+    };
+  }, []);
+
   return (
     <div className={styles.mapWrapper}>
-      <MapContainer center={center} zoom={zoom} className={styles.map}>
+      <MapContainer
+        center={center}
+        zoom={zoom}
+        className={styles.map}
+        ref={mapRef}
+      >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

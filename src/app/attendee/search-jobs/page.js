@@ -12,13 +12,24 @@ export default function SearchJobsPage() {
 
   useEffect(() => {
     async function load() {
-      const { data } = await supabase
+      const [{ data: jobsData }, { data: approvedApplications }] = await Promise.all([
+        supabase
         .from("jobs")
         .select("id, title, location, salary_amount, assigned_attendee_id")
         .in("status", ["open", "active"])
         .is("assigned_attendee_id", null)
-        .order("created_at", { ascending: false });
-      setJobs(data || []);
+        .order("created_at", { ascending: false }),
+        supabase
+          .from("applications")
+          .select("job_id")
+          .eq("status", "Approved"),
+      ]);
+
+      const approvedJobIds = new Set(
+        (approvedApplications || []).map((item) => item.job_id).filter(Boolean)
+      );
+
+      setJobs((jobsData || []).filter((job) => !approvedJobIds.has(job.id)));
     }
     load();
   }, []);

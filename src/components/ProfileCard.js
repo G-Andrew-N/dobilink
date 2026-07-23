@@ -7,6 +7,7 @@ import styles from "./profile-card.module.css";
 import { supabase } from "@/lib/supabaseClient";
 import { hasRequiredProfileFields } from "@/lib/profile-completion";
 import { uploadProfileImage } from "@/lib/profile-image";
+import { isValidKenyanPhone, normalizeKenyanPhone } from "@/lib/phone";
 
 function calculateAge(dateOfBirth) {
   if (!dateOfBirth) return null;
@@ -60,6 +61,11 @@ export default function ProfileCard({
       return;
     }
 
+    if (!isValidKenyanPhone(profile.phone)) {
+      setUploadMessage("Use a valid Kenyan phone number, for example 0712345678 or +254712345678.");
+      return;
+    }
+
     // Persist to Supabase
     const { data: { session } } = await supabase.auth.getSession();
     if (session) {
@@ -73,7 +79,7 @@ export default function ProfileCard({
         id: session.user.id,
         name: profile.name,
         email: profile.email,
-        phone: profile.phone,
+        phone: normalizeKenyanPhone(profile.phone),
         date_of_birth: profile.date_of_birth,
         location: profile.location,
         national_id: profile.national_id,
@@ -177,6 +183,9 @@ export default function ProfileCard({
                 type="tel"
                 value={profile.phone || ""}
                 onChange={handleChange}
+                placeholder="e.g. 0712345678 or +254712345678"
+                pattern="^(?:\\+254|254|0)(7\\d{8}|1\\d{8})$"
+                title="Use a valid Kenyan phone number, for example 0712345678 or +254712345678"
                 required
               />
             </label>

@@ -83,6 +83,15 @@
 }
 
 @media (max-width: 768px) {
+  .button {
+    max-width: calc(100vw - 48px);
+  }
+
+  .fullWidth {
+    width: min(100%, 320px);
+    align-self: center;
+  }
+
   .sm {
     padding: 6px 12px;
     font-size: 0.75rem;
@@ -100,6 +109,14 @@
 }
 
 @media (max-width: 640px) {
+  .button {
+    max-width: calc(100vw - 32px);
+  }
+
+  .fullWidth {
+    width: min(100%, 300px);
+  }
+
   .sm {
     padding: 6px 10px;
     font-size: 0.7rem;

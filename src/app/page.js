@@ -3,6 +3,13 @@ import Button from "@/components/Button";
 import styles from "./landing.module.css";
 
 export default function Home() {
+  const workerTypes = [
+    { image: "/images/nanny.jpg", label: "Nannies", alt: "Nannies" },
+    { image: "/images/cleaner.jpg", label: "Cleaners", alt: "Cleaners" },
+    { image: "/images/chef.jpg", label: "Cooks", alt: "Cooks" },
+    { image: "/images/groundsman.jpg", label: "Groundsmen", alt: "Groundsmen" },
+  ];
+
   return (
     <div className={styles.page}>
       <div className={styles.hero}>
@@ -24,37 +31,14 @@ export default function Home() {
         </div>
       </div>
       <div className={styles.illustration}>
-        <div className={styles.card}>
-          <img
-            src="/images/nanny.jpg"
-            alt="Nannies"
-            className={styles.cardImage}
-          />
-          <span>Nannies</span>
-        </div>
-        <div className={styles.card}>
-          <img
-            src="/images/cleaner.jpg"
-            alt="Cleaners"
-            className={styles.cardImage}
-          />
-          <span>Cleaners</span>
-        </div>
-        <div className={styles.card}>
-          <img
-            src="/images/chef.jpg"
-            alt="Cooks"
-            className={styles.cardImage}
-          />
-          <span>Cooks</span>
-        </div>
-        <div className={styles.card}>
-          <img
-            src="/images/groundsman.jpg"
-            alt="Groundsmen"
-            className={styles.cardImage}
-          />
-          <span>Groundsmen</span>
+        <p className={styles.illustrationTitle}>Popular Worker Types</p>
+        <div className={styles.workerGrid}>
+          {workerTypes.map((worker) => (
+            <article key={worker.label} className={styles.workerItem}>
+              <img src={worker.image} alt={worker.alt} className={styles.cardImage} />
+              <span className={styles.workerLabel}>{worker.label}</span>
+            </article>
+          ))}
         </div>
       </div>
     </div>

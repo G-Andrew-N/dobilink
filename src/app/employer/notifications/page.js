@@ -33,6 +33,12 @@ export default function EmployerNotificationsPage() {
             : notification
         )
       );
+
+      window.dispatchEvent(
+        new CustomEvent("notifications:opened", {
+          detail: { count: 1 },
+        })
+      );
     }
   };
 

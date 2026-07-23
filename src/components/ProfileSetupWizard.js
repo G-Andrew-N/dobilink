@@ -8,6 +8,7 @@ import TagSelect from "@/components/TagSelect";
 import { supabase } from "@/lib/supabaseClient";
 import { getProfileSetupPath, hasRequiredProfileFields } from "@/lib/profile-completion";
 import { uploadProfileImage } from "@/lib/profile-image";
+import { isValidKenyanPhone, normalizeKenyanPhone } from "@/lib/phone";
 import styles from "./profile-setup-wizard.module.css";
 
 const ATTENDEE_SKILLS = ["NANNY", "CLEANER", "COOK", "GROUNDSMAN"];
@@ -109,6 +110,9 @@ export default function ProfileSetupWizard({ role = "employer" }) {
     if (targetStep === 1) {
       if (!profile.name.trim()) return "Full name is required.";
       if (!profile.phone.trim()) return "Phone number is required.";
+      if (!isValidKenyanPhone(profile.phone)) {
+        return "Use a valid Kenyan phone number, for example 0712345678 or +254712345678.";
+      }
       if (!profile.date_of_birth) return "Date of birth is required.";
       if (!profile.location.trim()) return "Location is required.";
     }
@@ -166,7 +170,7 @@ export default function ProfileSetupWizard({ role = "employer" }) {
       const payload = {
         id: session.user.id,
         name: profile.name,
-        phone: profile.phone,
+        phone: normalizeKenyanPhone(profile.phone),
         date_of_birth: profile.date_of_birth,
         location: profile.location,
         national_id: profile.national_id,
@@ -261,6 +265,9 @@ export default function ProfileSetupWizard({ role = "employer" }) {
                 type="tel"
                 value={profile.phone}
                 onChange={handleChange}
+                placeholder="e.g. 0712345678 or +254712345678"
+                pattern="^(?:\\+254|254|0)(7\\d{8}|1\\d{8})$"
+                title="Use a valid Kenyan phone number, for example 0712345678 or +254712345678"
                 required
               />
               <Input
