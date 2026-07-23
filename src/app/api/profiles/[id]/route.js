@@ -17,13 +17,14 @@ function getAdminClient() {
   });
 }
 
-export async function GET(request, { params }) {
+export async function GET(request, context) {
   const supabase = getAdminClient();
 
   if (!supabase) {
     return NextResponse.json({ error: "Profile lookup is not configured." }, { status: 500 });
   }
 
+  const params = await context?.params;
   const id = params?.id;
   if (!id) {
     return NextResponse.json({ error: "Missing profile id." }, { status: 400 });

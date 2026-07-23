@@ -11,11 +11,13 @@ import {
 } from "@/components/PageHeader";
 import { supabase } from "@/lib/supabaseClient";
 import { formatKes } from "@/lib/live-data";
+import { fetchPublicProfile } from "@/lib/public-profile";
 import styles from "@/styles/dashboard.module.css";
 
 export default function ApplicationDetailPage() {
   const params = useParams();
   const [application, setApplication] = useState(null);
+  const [employerProfile, setEmployerProfile] = useState(null);
 
   function formatDate(value) {
     if (!value) return "Not set";
@@ -32,10 +34,16 @@ export default function ApplicationDetailPage() {
 
       const { data } = await supabase
         .from("applications")
-        .select("id, status, preferred_start_date, agreed_start_date, expected_salary_amount, job:jobs!inner(title, period, description, employer:profiles!jobs_employer_id_fkey(name, email, profile_picture_url))")
+        .select("id, status, preferred_start_date, agreed_start_date, expected_salary_amount, job:jobs!inner(title, period, description, employer_id)")
         .eq("id", params.id)
         .eq("attendee_id", session.user.id)
         .maybeSingle();
+
+      if (data?.job?.employer_id) {
+        const profile = await fetchPublicProfile(data.job.employer_id);
+        setEmployerProfile(profile);
+      }
+
       setApplication(data || null);
     }
     if (params?.id) load();
@@ -43,9 +51,9 @@ export default function ApplicationDetailPage() {
 
   if (!application) return <p style={{ padding: 20 }}>Loading application...</p>;
 
-  const employerName = application.job?.employer?.name || "Employer";
-  const employerPictureUrl = application.job?.employer?.profile_picture_url || "";
-  const employerEmail = application.job?.employer?.email?.trim();
+  const employerName = employerProfile?.name || "Employer";
+  const employerPictureUrl = employerProfile?.profile_picture_url || "";
+  const employerEmail = employerProfile?.email?.trim();
   const gmailComposeUrl = employerEmail
     ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
         employerEmail
