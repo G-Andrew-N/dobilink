@@ -266,7 +266,7 @@ export default function ProfileSetupWizard({ role = "employer" }) {
                 value={profile.phone}
                 onChange={handleChange}
                 placeholder="e.g. 0712345678 or +254712345678"
-                pattern="^(?:\\+254|254|0)(7\\d{8}|1\\d{8})$"
+                pattern="^(?:\+254|254|0)(7\d{8}|1\d{8})$"
                 title="Use a valid Kenyan phone number, for example 0712345678 or +254712345678"
                 required
               />
