@@ -5,7 +5,7 @@ import Button from "@/components/Button";
 import DataTable from "@/components/DataTable";
 import { PageHeader } from "@/components/PageHeader";
 import { supabase } from "@/lib/supabaseClient";
-import { formatKes } from "@/lib/live-data";
+import { formatKes, getGreeting } from "@/lib/live-data";
 import styles from "@/styles/dashboard.module.css";
 
 export default function EmployerDashboard() {
@@ -13,6 +13,7 @@ export default function EmployerDashboard() {
   const [pendingRows, setPendingRows] = useState([]);
   const [activeRows, setActiveRows] = useState([]);
   const [completedRows, setCompletedRows] = useState([]);
+  const [userName, setUserName] = useState("");
 
   function formatDate(value) {
     if (!value) return "Not set";
@@ -25,6 +26,14 @@ export default function EmployerDashboard() {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session) return;
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("name")
+        .eq("id", session.user.id)
+        .maybeSingle();
+
+      setUserName(profile?.name || session.user.email || "");
 
       const [{ data: jobs }, { data: approvedApplications }, { data: assignments }, { data: applications }] = await Promise.all([
         supabase
@@ -181,6 +190,12 @@ export default function EmployerDashboard() {
           </>
         }
       />
+
+      <div className={styles.greetingCard}>
+        <p className={styles.greetingTime}>{getGreeting()},</p>
+        <h2 className={styles.greetingName}>{userName || "there"}</h2>
+        <p className={styles.greetingWelcome}>Welcome back</p>
+      </div>
 
       <section>
         <h2 className={styles.sectionTitle}>Posted Jobs</h2>

@@ -97,7 +97,7 @@ export default function JobRequestDetailPage() {
       }
 
       if (!agreedStartDate) {
-        const message = "Approval not successful. Please set the agreed start date first.";
+        const message = "Approval not successful. Please set the start date first.";
         setStatus({
           type: "error",
           text: message,
@@ -203,7 +203,7 @@ export default function JobRequestDetailPage() {
         role: "attendee",
         type: "application_approved",
         title: "Application approved",
-        message: `Your application for ${application.job?.title || "a job"} was approved by your employer. Agreed start date: ${formatDate(normalizedAgreedStartDate)}.`,
+        message: `Your application for ${application.job?.title || "a job"} was approved by your employer. Start date: ${formatDate(normalizedAgreedStartDate)}.`,
         link: `/attendee/applications/${application.id}`,
         metadata: {
           application_id: application.id,
@@ -213,7 +213,7 @@ export default function JobRequestDetailPage() {
         },
       });
 
-      const successMessage = "Application approved successfully. The job is pending until the agreed start date.";
+      const successMessage = "Application approved successfully. The employer-defined start date is now set.";
       setStatus({
         type: "success",
         text: successMessage,
@@ -368,12 +368,12 @@ export default function JobRequestDetailPage() {
           <DetailSection label="Expected salary:">
             {formatKes(application.expected_salary_amount)}
           </DetailSection>
-          <DetailSection label="Preferred start date:">
+          <DetailSection label="Attendee availability:">
             {formatDate(application.preferred_start_date)}
           </DetailSection>
           <Input
             type="date"
-            label="Agreed Start Date"
+            label="Start Date"
             value={agreedStartDate}
             onChange={(event) => setAgreedStartDate(event.target.value)}
             min={minStartDate}
@@ -387,6 +387,15 @@ export default function JobRequestDetailPage() {
             <Button variant="outline" size="sm">
               PROFILE
             </Button>
+            {application.status === "Approved" && (
+              <Button
+                variant="primary"
+                size="sm"
+                href={`/employer/chat/${application.attendee_id}`}
+              >
+                CONTACT ATTENDEE
+              </Button>
+            )}
             <Button
               variant="accent"
               size="sm"

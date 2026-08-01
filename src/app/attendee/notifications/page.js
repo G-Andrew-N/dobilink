@@ -12,6 +12,19 @@ function formatDateTime(value) {
   return new Date(value).toLocaleString();
 }
 
+function getActionLabel(type, link) {
+  if (!link) return null;
+  switch (type) {
+    case "application_approved":  return "View Application";
+    case "application_rejected":  return "View Application";
+    case "job_started":           return "View Task";
+    case "job_completed":         return "View Task";
+    case "work_rated":            return "View Rating";
+    case "new_message":           return "Open Chat";
+    default:                      return "View";
+  }
+}
+
 export default function AttendeeNotificationsPage() {
   const router = useRouter();
   const [notifications, setNotifications] = useState([]);
@@ -66,7 +79,7 @@ export default function AttendeeNotificationsPage() {
 
       const { data } = await supabase
         .from("notifications")
-        .select("id, title, message, link, created_at, read_at")
+        .select("id, type, title, message, link, created_at, read_at")
         .eq("recipient_id", session.user.id)
         .eq("role", "attendee")
         .order("created_at", { ascending: false });
@@ -95,6 +108,11 @@ export default function AttendeeNotificationsPage() {
             }
             actions={
               <div className={styles.notificationMeta}>
+                {notification.link && (
+                  <span className={styles.notificationActionLabel}>
+                    {getActionLabel(notification.type, notification.link)}
+                  </span>
+                )}
                 <span
                   className={
                     notification.read_at
@@ -104,11 +122,6 @@ export default function AttendeeNotificationsPage() {
                 >
                   {notification.read_at ? "Opened" : "New"}
                 </span>
-                {notification.read_at && (
-                  <span className={styles.notificationOpenedAt}>
-                    Opened: {formatDateTime(notification.read_at)}
-                  </span>
-                )}
               </div>
             }
           />

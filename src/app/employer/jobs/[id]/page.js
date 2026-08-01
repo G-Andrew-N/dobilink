@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Button from "@/components/Button";
 import {
   DetailPanel,
@@ -16,6 +16,7 @@ import styles from "@/styles/dashboard.module.css";
 
 export default function JobDetailPage() {
   const params = useParams();
+  const router = useRouter();
   const [job, setJob] = useState(null);
   const [approvedApplication, setApprovedApplication] = useState(null);
   const [isStarting, setIsStarting] = useState(false);
@@ -248,6 +249,8 @@ export default function JobDetailPage() {
         metadata: { job_id: job.id },
       });
 
+      router.push(`/employer/recent-jobs/${job.id}`);
+
       const successMessage = "Job marked as completed. It will now appear under Completed Jobs.";
       setStatus({
         type: "success",
@@ -284,38 +287,25 @@ export default function JobDetailPage() {
         <DetailSection label="Location">{job.location}</DetailSection>
         <DetailSection label="Job Description">{job.description}</DetailSection>
         <div className={styles.actions}>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleStart}
-            disabled={
-              isStarting ||
-              !approvedApplication ||
-              String(job.status || "").toLowerCase() === "active" ||
-              String(job.status || "").toLowerCase() === "completed"
-            }
-          >
-            {String(job.status || "").toLowerCase() === "active"
-              ? "Started"
-              : isStarting
-                ? "Starting..."
-                : "Start Job"}
-          </Button>
-          <Button
-            variant="accent"
-            size="sm"
-            onClick={handleComplete}
-            disabled={
-              isCompleting ||
-              String(job.status || "").toLowerCase() !== "active"
-            }
-          >
-            {String(job.status || "").toLowerCase() === "completed"
-              ? "Completed"
-              : isCompleting
-                ? "Completing..."
-                : "Mark Completed"}
-          </Button>
+          {String(job.status || "").toLowerCase() === "active" ? (
+            <Button
+              variant="accent"
+              size="sm"
+              onClick={handleComplete}
+              disabled={isCompleting}
+            >
+              {isCompleting ? "Completing..." : "Mark Completed"}
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleStart}
+              disabled={isStarting || !approvedApplication}
+            >
+              {isStarting ? "Starting..." : "Start Job"}
+            </Button>
+          )}
         </div>
         {status.text && (
           <p

@@ -36,7 +36,9 @@ export default function Home() {
           {workerTypes.map((worker) => (
             <article key={worker.label} className={styles.workerItem}>
               <img src={worker.image} alt={worker.alt} className={styles.cardImage} />
-              <span className={styles.workerLabel}>{worker.label}</span>
+              <div className={styles.cardOverlay}>
+                <span className={styles.workerLabel}>{worker.label}</span>
+              </div>
             </article>
           ))}
         </div>

@@ -49,7 +49,7 @@ export default function SearchJobDetailPage() {
   const [userPosition, setUserPosition] = useState(null);
   const [locationPermission, setLocationPermission] = useState("idle");
   const [isResolvingMap, setIsResolvingMap] = useState(false);
-  const [preferredStartDate, setPreferredStartDate] = useState("");
+  const [availabilityDate, setAvailabilityDate] = useState("");
   const [applyStatus, setApplyStatus] = useState({ type: "", text: "" });
   const [isApplying, setIsApplying] = useState(false);
   const [employer, setEmployer] = useState(null);
@@ -133,8 +133,8 @@ export default function SearchJobDetailPage() {
   const handleApply = async () => {
     if (!job || isApplying) return;
 
-    if (!preferredStartDate) {
-      const message = "Application not successful. Please select your preferred start date.";
+    if (!availabilityDate) {
+      const message = "Application not successful. Please select the date you are available to start.";
       setApplyStatus({
         type: "error",
         text: message,
@@ -161,7 +161,7 @@ export default function SearchJobDetailPage() {
         return;
       }
 
-      const selectedStartDate = String(preferredStartDate).split("T")[0];
+      const selectedStartDate = String(availabilityDate).split("T")[0];
 
       const currentWindow = buildScheduleWindow(selectedStartDate, job.period);
 
@@ -216,13 +216,17 @@ export default function SearchJobDetailPage() {
         return;
       }
 
-      const { error } = await supabase.from("applications").insert({
-        job_id: job.id,
-        attendee_id: session.user.id,
-        expected_salary_amount: job.salary_amount,
-        preferred_start_date: selectedStartDate,
-        status: "Pending",
-      });
+      const { data: insertedApplication, error } = await supabase
+        .from("applications")
+        .insert({
+          job_id: job.id,
+          attendee_id: session.user.id,
+          expected_salary_amount: job.salary_amount,
+          preferred_start_date: selectedStartDate,
+          status: "Pending",
+        })
+        .select("id")
+        .maybeSingle();
 
       if (error) {
         const alreadyApplied = error.code === "23505";
@@ -237,7 +241,7 @@ export default function SearchJobDetailPage() {
         return;
       }
 
-      const successMessage = `Application successful. Your preferred start date is ${selectedStartDate}.`;
+      const successMessage = `Application successful. Your availability is recorded for ${selectedStartDate}. The employer will confirm the final start date.`;
       setApplyStatus({
         type: "success",
         text: successMessage,
@@ -251,7 +255,9 @@ export default function SearchJobDetailPage() {
         type: "application_received",
         title: "New job application",
         message: `Your ${job.title} job has a new application.`,
-        link: "/employer/job-requests",
+        link: insertedApplication?.id
+          ? `/employer/job-requests/${insertedApplication.id}`
+          : "/employer/job-requests",
         metadata: {
           job_id: job.id,
           preferred_start_date: selectedStartDate,
@@ -372,9 +378,9 @@ export default function SearchJobDetailPage() {
           <DetailSection label="Expected salary:">{formatKes(job.salary_amount)}</DetailSection>
           <Input
             type="date"
-            label="Preferred Start Date"
-            value={preferredStartDate}
-            onChange={(event) => setPreferredStartDate(event.target.value)}
+            label="Your Availability Date"
+            value={availabilityDate}
+            onChange={(event) => setAvailabilityDate(event.target.value)}
             min={minStartDate}
             required
           />

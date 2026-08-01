@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import DashboardHeader from "@/components/DashboardHeader";
 import Button from "@/components/Button";
 import DataTable from "@/components/DataTable";
 import { PageHeader } from "@/components/PageHeader";
 import { supabase } from "@/lib/supabaseClient";
+import { getGreeting } from "@/lib/live-data";
 import styles from "@/styles/dashboard.module.css";
 
 function getTaskEndDate(startedAt, period) {
@@ -41,6 +41,7 @@ export default function AttendeeDashboard() {
   const [pendingRows, setPendingRows] = useState([]);
   const [activeRows, setActiveRows] = useState([]);
   const [completedRows, setCompletedRows] = useState([]);
+  const [userName, setUserName] = useState("");
   const columns = [
     { key: "title", label: "Job Title" },
     { key: "period", label: "Period" },
@@ -64,6 +65,14 @@ export default function AttendeeDashboard() {
         data: { session },
       } = await supabase.auth.getSession();
       if (!session) return;
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("name")
+        .eq("id", session.user.id)
+        .maybeSingle();
+
+      setUserName(profile?.name || session.user.email || "");
 
       const { data } = await supabase
         .from("assignments")
@@ -116,8 +125,6 @@ export default function AttendeeDashboard() {
 
   return (
     <>
-      <DashboardHeader />
-
       <PageHeader
         actions={
           <>
@@ -130,6 +137,12 @@ export default function AttendeeDashboard() {
           </>
         }
       />
+
+      <div className={styles.greetingCard}>
+        <p className={styles.greetingTime}>{getGreeting()},</p>
+        <h2 className={styles.greetingName}>{userName || "there"}</h2>
+        <p className={styles.greetingWelcome}>Welcome back</p>
+      </div>
 
       <section>
         <h2 className={styles.sectionTitle}>Pending Jobs</h2>

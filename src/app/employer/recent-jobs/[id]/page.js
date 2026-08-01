@@ -18,9 +18,12 @@ import styles from "@/styles/dashboard.module.css";
 export default function EmployerRecentJobDetailPage() {
   const params = useParams();
   const [assignment, setAssignment] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [existingReviewId, setExistingReviewId] = useState(null);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [paymentStatus, setPaymentStatus] = useState("pending");
   const [isSubmittingReview, setIsSubmittingReview] = useState(false);
   const [reviewStatus, setReviewStatus] = useState({ type: "", text: "" });
 
@@ -32,13 +35,36 @@ export default function EmployerRecentJobDetailPage() {
 
       if (!session) return;
 
-      const { data } = await supabase
+      const { data, error: assignmentError } = await supabase
         .from("assignments")
-        .select("id, attendee_id, employer_id, status, paid_salary_amount, attendee:profiles!assignments_attendee_id_fkey(name, rating_avg), job:jobs!assignments_job_id_fkey(title, period, description)")
+        .select("id, attendee_id, employer_id, status, paid_salary_amount, attendee:profiles!assignments_attendee_id_fkey(name, rating_avg), job:jobs!assignments_job_id_fkey(id, title, period, description)")
         .eq("job_id", params.id)
         .eq("employer_id", session.user.id)
         .maybeSingle();
+
+      if (assignmentError) {
+        console.error("Assignment load error:", assignmentError);
+        setLoadError(true);
+      } else if (!data) {
+        setLoadError(true);
+      }
+
       setAssignment(data || null);
+      setPaymentMethod("cash");
+      setPaymentStatus("pending");
+
+      // Load payment columns separately — only exist after the migration is applied
+      if (data?.id) {
+        const { data: paymentData } = await supabase
+          .from("assignments")
+          .select("payment_method, payment_status")
+          .eq("id", data.id)
+          .maybeSingle();
+        if (paymentData) {
+          setPaymentMethod(paymentData.payment_method || "cash");
+          setPaymentStatus(paymentData.payment_status || "pending");
+        }
+      }
 
       if (data?.attendee_id) {
         const { data: existingReview } = await supabase
@@ -54,9 +80,8 @@ export default function EmployerRecentJobDetailPage() {
           setExistingReviewId(existingReview.id);
           setReviewRating(existingReview.rating || 5);
           setReviewText(existingReview.text || "");
-          const message = "Review already submitted. It cannot be changed.";
-          setReviewStatus({ type: "success", text: message });
-          showToast({ message, type: "success" });
+          // Don't toast on load — just silently mark the form as read-only.
+          // The submit button will be hidden and a note shown instead.
         }
       }
     }
@@ -120,6 +145,15 @@ export default function EmployerRecentJobDetailPage() {
         return;
       }
 
+      await supabase
+        .from("assignments")
+        .update({
+          payment_method: paymentMethod,
+          payment_status: paymentStatus,
+        })
+        .eq("id", assignment.id)
+        .eq("employer_id", session.user.id);
+
       await createNotification({
         recipientId: assignment.attendee_id,
         actorId: session.user.id,
@@ -160,6 +194,16 @@ export default function EmployerRecentJobDetailPage() {
     }
   };
 
+  if (loadError) return (
+    <div style={{ padding: 20 }}>
+      <p style={{ color: "#991b1b", fontWeight: 700 }}>Could not load the completed job details.</p>
+      <p style={{ color: "#64748b", fontSize: "0.875rem", marginTop: 6 }}>
+        This usually happens if the job was marked complete before being started. Go back and use <strong>Start Job</strong> first, then mark it complete.
+      </p>
+      <a href="/employer/recent-jobs" style={{ display: "inline-block", marginTop: 14, color: "#4f46e5", fontWeight: 700 }}>← Back to Recent Jobs</a>
+    </div>
+  );
+
   if (!assignment) return <p style={{ padding: 20 }}>Loading assignment...</p>;
 
   const job = assignment.job || {};
@@ -177,6 +221,8 @@ export default function EmployerRecentJobDetailPage() {
           </div>
           <DetailSection label="Attendee:">{attendee.name || "N/A"}</DetailSection>
           <DetailSection label="Paid salary:">{formatKes(assignment.paid_salary_amount)}</DetailSection>
+          <DetailSection label="Payment status:">{paymentStatus === "paid" ? "Paid" : "Pending"}</DetailSection>
+          <DetailSection label="Payment method:">{paymentMethod === "mpesa" ? "M-PESA" : "Cash"}</DetailSection>
           <DetailSection label="Period:">{job.period}</DetailSection>
           <DetailSection label="Status:">{isCompleted ? "Completed" : "Active"}</DetailSection>
           <DetailSection label="Job Description:">
@@ -210,21 +256,17 @@ export default function EmployerRecentJobDetailPage() {
                         style={{
                           border: "none",
                           background: "transparent",
-                          cursor: existingReviewId ? "not-allowed" : "pointer",
+                          cursor: existingReviewId ? "default" : "pointer",
                           fontSize: "1.5rem",
                           lineHeight: 1,
                           color: active ? "#f59e0b" : "#d1d5db",
                           padding: 0,
-                          opacity: existingReviewId ? 0.8 : 1,
                         }}
                       >
                         ★
                       </button>
                     );
                   })}
-                  <span style={{ marginLeft: 6 }}>
-                    <StarRating rating={reviewRating} size="sm" />
-                  </span>
                 </div>
               </DetailSection>
 
@@ -240,15 +282,46 @@ export default function EmployerRecentJobDetailPage() {
                 />
               </DetailSection>
 
+              <DetailSection label="Payment">
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <label style={{ fontSize: "0.875rem", fontWeight: 600 }}>
+                    Payment method
+                    <select
+                      value={paymentMethod}
+                      onChange={(event) => setPaymentMethod(event.target.value)}
+                      style={{ width: "100%", marginTop: 6, padding: "10px 12px", borderRadius: 6, border: "1px solid #cbd5e1" }}
+                    >
+                      <option value="cash">Cash</option>
+                      <option value="mpesa">M-PESA</option>
+                    </select>
+                  </label>
+                  <label style={{ fontSize: "0.875rem", fontWeight: 600 }}>
+                    Payment status
+                    <select
+                      value={paymentStatus}
+                      onChange={(event) => setPaymentStatus(event.target.value)}
+                      style={{ width: "100%", marginTop: 6, padding: "10px 12px", borderRadius: 6, border: "1px solid #cbd5e1" }}
+                    >
+                      <option value="pending">Pending</option>
+                      <option value="paid">Paid</option>
+                    </select>
+                  </label>
+                </div>
+              </DetailSection>
+
               <div className={styles.actions}>
-                {!existingReviewId && (
+                {existingReviewId ? (
+                  <p className={`${styles.statusMessage} ${styles.statusSuccess}`}>
+                    Review submitted. Thank you!
+                  </p>
+                ) : (
                   <Button variant="primary" size="sm" type="submit" disabled={isSubmittingReview}>
                     {isSubmittingReview ? "Submitting..." : "Submit Review"}
                   </Button>
                 )}
               </div>
 
-              {reviewStatus.text && (
+              {reviewStatus.text && !existingReviewId && (
                 <p
                   className={`${styles.statusMessage} ${
                     reviewStatus.type === "success" ? styles.statusSuccess : styles.statusError

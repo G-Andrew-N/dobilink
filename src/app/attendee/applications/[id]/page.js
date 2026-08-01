@@ -53,12 +53,9 @@ export default function ApplicationDetailPage() {
 
   const employerName = employerProfile?.name || "Employer";
   const employerPictureUrl = employerProfile?.profile_picture_url || "";
-  const employerEmail = employerProfile?.email?.trim();
-  const gmailComposeUrl = employerEmail
-    ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
-        employerEmail
-      )}&su=${encodeURIComponent(`Application follow-up: ${application.job?.title || "Job"}`)}`
-    : null;
+  const contactHref = application.job?.employer_id
+    ? `/attendee/chat/${application.job.employer_id}`
+    : undefined;
 
   return (
     <>
@@ -96,10 +93,10 @@ export default function ApplicationDetailPage() {
           <DetailSection label="Expected salary:">
             {formatKes(application.expected_salary_amount)}
           </DetailSection>
-          <DetailSection label="Your preferred start date:">
+          <DetailSection label="Your availability:">
             {formatDate(application.preferred_start_date)}
           </DetailSection>
-          <DetailSection label="Agreed start date:">
+          <DetailSection label="Start date:">
             {formatDate(application.agreed_start_date)}
           </DetailSection>
           {application.status === "Approved" && (
@@ -107,11 +104,9 @@ export default function ApplicationDetailPage() {
               <Button
                 variant="primary"
                 size="md"
-                href={gmailComposeUrl || undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-disabled={!gmailComposeUrl}
-                style={!gmailComposeUrl ? { opacity: 0.5, pointerEvents: "none" } : undefined}
+                href={contactHref}
+                aria-disabled={!contactHref}
+                style={!contactHref ? { opacity: 0.5, pointerEvents: "none" } : undefined}
               >
                 Contact Employer
               </Button>

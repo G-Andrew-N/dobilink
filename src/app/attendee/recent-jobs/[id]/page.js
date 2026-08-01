@@ -125,13 +125,21 @@ export default function AttendeeRecentJobDetailPage() {
         .eq("id", task.job_id)
         .eq("assigned_attendee_id", session.user.id);
 
+      const { data: attendeeProfile } = await supabase
+        .from("profiles")
+        .select("name")
+        .eq("id", session.user.id)
+        .maybeSingle();
+
+      const attendeeName = attendeeProfile?.name || "Your attendee";
+
       await createNotification({
         recipientId: task.employer_id,
         actorId: session.user.id,
         role: "employer",
         type: "task_completed_by_attendee",
-        title: "Task completed",
-        message: `The attendee marked ${task.job?.title || "this job"} as completed. Please rate and review the work.`,
+        title: "Task marked as complete",
+        message: `${attendeeName} has marked "${task.job?.title || "a job"}" as complete. Please review their work and submit a rating.`,
         link: `/employer/recent-jobs/${task.job_id}`,
         metadata: {
           assignment_id: task.id,
@@ -147,7 +155,7 @@ export default function AttendeeRecentJobDetailPage() {
           status: "completed",
         },
       }));
-      const successMessage = "Task marked completed. Employer has been notified to rate and review your work.";
+      const successMessage = "Task marked as complete. Your employer has been notified and will submit a review shortly.";
       setStatus({ type: "success", text: successMessage });
       showToast({ message: successMessage, type: "success" });
     } catch (error) {
